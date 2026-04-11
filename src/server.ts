@@ -1,12 +1,16 @@
-function welcome(name: string) {
-    console.log('Welcome, ' + name);
-    console.log('test1');
+import app from './app.js';
+import { Config } from './config/index.js';
 
-    const user = {
-        name: 'syed',
-    };
-    const fname = user.name;
-    return name + fname;
-}
+const startServer = () => {
+    const PORT = Config.PORT;
+    try {
+        app.listen(PORT, () => {
+            console.log(`Listening on port ${PORT}`);
+        });
+    } catch (err) {
+        console.error(err);
+        process.exit(1);
+    }
+};
 
-welcome('ammar');
+startServer();

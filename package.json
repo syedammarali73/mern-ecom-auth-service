@@ -5,7 +5,7 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "dev": "node src/server.js",
+    "dev": "tsx watch src/server.ts",
     "format:fix": "prettier src --write",
     "format:check": "prettier src --check",
     "lint:check": "eslint src",
@@ -17,12 +17,16 @@
   "license": "ISC",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/express": "^5.0.6",
     "@types/node": "^25.6.0",
     "eslint": "^10.2.0",
     "globals": "^17.4.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.4.0",
+    "nodemon": "^3.1.14",
     "prettier": "3.8.2",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.21.0",
     "typescript": "^6.0.2",
     "typescript-eslint": "^8.58.1"
   },
@@ -33,6 +37,7 @@
     ]
   },
   "dependencies": {
-    "dotenv": "^17.4.1"
+    "dotenv": "^17.4.1",
+    "express": "^5.2.1"
   }
 }
