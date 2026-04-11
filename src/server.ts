@@ -1,6 +1,6 @@
 function welcome(name: string) {
     console.log('Welcome, ' + name);
-    console.log('test');
+    console.log('test1');
 
     const user = {
         name: 'syed',
