@@ -9,5 +9,8 @@ export default defineConfig(
     tseslint.configs.recommended,
     {
         ignores: ['dist', 'node_modules'],
+        rules: {
+            'dot-notation': 'error',
+        },
     },
 );
