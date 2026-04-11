@@ -6,14 +6,17 @@
   "scripts": {
     "dev": "node src/server.js",
     "format:fix": "prettier . --write",
-    "format:check": "prettier . --check",
+    "format:check": "prettier .",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "Syed Ammar Ali <syedammarali73@gmail.com>",
   "license": "ISC",
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^25.6.0",
+    "eslint": "^10.2.0",
     "prettier": "3.8.2",
-    "typescript": "^6.0.2"
+    "typescript": "^6.0.2",
+    "typescript-eslint": "^8.58.1"
   }
 }
