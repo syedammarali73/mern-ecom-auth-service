@@ -1,25 +1,45 @@
-import type { Response } from 'express';
+import type { NextFunction, Response } from 'express';
 import type { RegisterUserRequest } from '../types/index.js';
 import { UserService } from '../services/UserService.js';
+import type { Logger } from 'winston';
 
 export class AuthController {
-    userService: UserService;
-
-    constructor(userService: UserService) {
-        this.userService = userService;
-    }
-    async register(req: RegisterUserRequest, res: Response) {
+    constructor(
+        private userService: UserService,
+        private logger: Logger,
+    ) {}
+    async register(
+        req: RegisterUserRequest,
+        res: Response,
+        next: NextFunction,
+    ) {
+        const { firstName, lastName, email, password } = req.body;
+        this.logger.debug('New request to register a user', {
+            firstName,
+            lastName,
+            email,
+            password: '******',
+        });
         try {
-            const { firstName, lastName, email, password } = req.body;
-            const result = await this.userService.create({
+            if (!firstName || !lastName || !email || !password) {
+                return res.status(400).json({
+                    message: 'All fields are required.',
+                });
+            }
+
+            const user = await this.userService.create({
                 firstName,
                 lastName,
                 email,
                 password,
             });
-            res.status(201).json(result);
+
+            this.logger.info('User has been registered', { id: user.id });
+
+            return res.status(201).json(user);
         } catch (err) {
-            res.status(500).json(err);
+            next(err);
+            return;
         }
     }
 }

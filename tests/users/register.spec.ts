@@ -3,11 +3,13 @@ import app from '../../src/app.js';
 import { db } from '../../src/db/index.js';
 import { users } from '../../src/db/schema.js';
 import { eq } from 'drizzle-orm';
+import { Roles } from '../../src/constants/index.js';
 
 describe('POST /auth/register', () => {
     afterEach(async () => {
         await db.delete(users);
     });
+
     describe('Given all fields', () => {
         it('should return the 201 status code', async () => {
             // AAA
@@ -67,6 +69,135 @@ describe('POST /auth/register', () => {
             expect(savedUser.lastName).toBe(userData.lastName);
             expect(savedUser.email).toBe(userData.email);
         });
+
+        it('should return an id of the created user', async () => {
+            const userData = {
+                firstName: 'Syed',
+                lastName: 'Ali',
+                email: `test_${Date.now()}@gmail.com`,
+                password: 'secret',
+            };
+
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userData);
+
+            expect(response.body).toHaveProperty('id');
+        });
+
+        it('should store hashed password in DB', async () => {
+            // Arrange
+            const userData = {
+                firstName: 'Syed',
+                lastName: 'Ali',
+                email: `test_${Date.now()}@gmail.com`,
+                password: 'secret',
+            };
+            // Act
+            await request(app).post('/auth/register').send(userData);
+
+            // Assert
+            const result = await db
+                .select()
+                .from(users)
+                .where(eq(users.email, userData.email));
+
+            const savedUser = result[0]!;
+
+            expect(savedUser.password).toBeDefined();
+            expect(savedUser.password).not.toBe(userData.password);
+            expect(savedUser.password.length).toBeGreaterThan(20);
+        });
+
+        it('should not return password in response', async () => {
+            const userData = {
+                firstName: 'Syed',
+                lastName: 'Ali',
+                email: `test_${Date.now()}@gmail.com`,
+                password: 'secret',
+            };
+
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userData);
+
+            expect(response.body.password).toBeUndefined();
+        });
+
+        it('should assign a customer role', async () => {
+            // Arrange
+            const userData = {
+                firstName: 'Syed',
+                lastName: 'Ali',
+                email: `test_${Date.now()}@gmail.com`,
+                password: 'secret',
+            };
+            // Act
+            await request(app).post('/auth/register').send(userData);
+            // Assert
+            const result = await db
+                .select()
+                .from(users)
+                .where(eq(users.email, userData.email));
+
+            const savedUser = result[0]!;
+
+            expect(savedUser).toHaveProperty('role');
+            expect(savedUser.role).toBe(Roles.CUSTOMER);
+        });
     });
-    describe('Fields are missing', () => {});
+
+    describe('Fields are missing', () => {
+        it('should return 400 if firstName is missing', async () => {
+            const userData = {
+                lastName: 'Ali',
+                email: `test_${Date.now()}@gmail.com`,
+                password: 'secret',
+            };
+
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userData);
+            expect(response.statusCode).toBe(400);
+        });
+
+        it('should return 400 if email is missing', async () => {
+            const userData = {
+                firstName: 'Syed',
+                lastName: 'Ali',
+                password: 'secret',
+            };
+
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userData);
+
+            expect(response.statusCode).toBe(400);
+        });
+    });
+
+    describe('Email already exists', () => {
+        it('should return 409 if email already exists', async () => {
+            const userData = {
+                firstName: 'Syed',
+                lastName: 'Ali',
+                email: `test_syed@gmail.com`,
+                password: 'secret',
+            };
+
+            await request(app).post('/auth/register').send(userData);
+
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userData);
+
+            const result = await db
+                .select()
+                .from(users)
+                .where(eq(users.email, userData.email));
+
+            expect(response.statusCode).toBe(409);
+            expect(result).toHaveLength(1);
+        });
+    });
 });

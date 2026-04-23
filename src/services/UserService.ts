@@ -1,18 +1,30 @@
-import { users } from '../db/schema.js';
-import { db } from '../db/index.js';
 import type { UserData } from '../types/index.js';
+import type { UserRepository } from '../repositories/UserRepository.js';
+import type { PasswordService } from './PasswordService.js';
+import createHttpError from 'http-errors';
 
 export class UserService {
-    async create({ firstName, lastName, email, password }: UserData) {
-        return await db
-            .insert(users)
-            .values({
-                firstName,
-                lastName,
-                email,
-                password,
-                role: 'user',
-            })
-            .returning();
+    constructor(
+        private userRepo: UserRepository,
+        private passwordService: PasswordService,
+    ) {}
+
+    async create(data: UserData) {
+        const existingUser = await this.userRepo.findByEmail(data.email);
+
+        if (existingUser) {
+            const error = createHttpError(409, 'Email already exists');
+            throw error;
+        }
+
+        const hashedPassword = await this.passwordService.hash(data.password);
+
+        const user = await this.userRepo.create({
+            ...data,
+            password: hashedPassword,
+        });
+
+        const { password: _, ...safeUser } = user;
+        return safeUser;
     }
 }
