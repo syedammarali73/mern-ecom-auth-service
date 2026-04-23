@@ -2,18 +2,28 @@ import { checkSchema } from 'express-validator';
 
 export default checkSchema({
     email: {
-        errorMessage: 'Email is required.',
-        notEmpty: true,
+        trim: true,
+        toLowerCase: true,
+        notEmpty: {
+            errorMessage: 'Email is required.',
+        },
+        isEmail: {
+            errorMessage: 'Invalid email format.',
+        },
     },
 
     firstName: {
-        errorMessage: 'firstName is required.',
-        notEmpty: true,
+        notEmpty: {
+            errorMessage: 'firstName is required.',
+        },
+        trim: true,
     },
 
     lastName: {
-        errorMessage: 'lastName is required.',
-        notEmpty: true,
+        notEmpty: {
+            errorMessage: 'lastName is required.',
+        },
+        trim: true,
     },
 
     password: {
@@ -24,5 +34,6 @@ export default checkSchema({
             options: { min: 8 },
             errorMessage: 'Password must be at least 8 characters.',
         },
+        trim: true,
     },
 });

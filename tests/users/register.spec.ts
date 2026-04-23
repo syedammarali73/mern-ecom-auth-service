@@ -286,4 +286,60 @@ describe('POST /auth/register', () => {
             expect(result).toHaveLength(1);
         });
     });
+
+    describe('Fields sanitization', () => {
+        it('should trim firstName, lastName and email', async () => {
+            const userData = {
+                firstName: '  Syed  ',
+                lastName: '  Ali  ',
+                email: `  test_${Date.now()}@gmail.com  `,
+                password: 'secret123',
+            };
+
+            await request(app).post('/auth/register').send(userData);
+            const result = await db.select().from(users);
+
+            const savedUser = result[0]!;
+
+            expect(savedUser.firstName).toBe('Syed');
+            expect(savedUser.lastName).toBe('Ali');
+            expect(savedUser.email).toBe(userData.email.trim());
+        });
+
+        it('should normalize email to lowercase', async () => {
+            const userData = {
+                firstName: 'Syed',
+                lastName: 'Ali',
+                email: `TEST_${Date.now()}@GMAIL.COM`,
+                password: 'secret123',
+            };
+
+            await request(app).post('/auth/register').send(userData);
+
+            const result = await db.select().from(users);
+            const savedUser = result[0]!;
+
+            expect(savedUser.email).toBe(userData.email.toLowerCase());
+        });
+
+        it('should treat email case-insensitively', async () => {
+            const email = `test_${Date.now()}@gmail.com`;
+
+            await request(app).post('/auth/register').send({
+                firstName: 'Syed',
+                lastName: 'Ali',
+                email: email.toUpperCase(),
+                password: 'secret123',
+            });
+
+            const response = await request(app).post('/auth/register').send({
+                firstName: 'Syed',
+                lastName: 'Ali',
+                email: email.toLowerCase(),
+                password: 'secret123',
+            });
+
+            expect(response.statusCode).toBe(409);
+        });
+    });
 });

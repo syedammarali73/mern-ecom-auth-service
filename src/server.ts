@@ -9,7 +9,6 @@ const startServer = () => {
             logger.info('Server listening on port', { port: PORT });
         });
     } catch (err) {
-        console.error(err);
         process.exit(1);
     }
 };
