@@ -2,6 +2,7 @@ import type { NextFunction, Response } from 'express';
 import type { RegisterUserRequest } from '../types/index.js';
 import { UserService } from '../services/UserService.js';
 import type { Logger } from 'winston';
+import { validationResult } from 'express-validator';
 
 export class AuthController {
     constructor(
@@ -13,7 +14,13 @@ export class AuthController {
         res: Response,
         next: NextFunction,
     ) {
+        const result = validationResult(req);
+
+        if (!result.isEmpty()) {
+            return res.status(400).json({ errors: result.array() });
+        }
         const { firstName, lastName, email, password } = req.body;
+
         this.logger.debug('New request to register a user', {
             firstName,
             lastName,
@@ -21,12 +28,6 @@ export class AuthController {
             password: '******',
         });
         try {
-            if (!firstName || !lastName || !email || !password) {
-                return res.status(400).json({
-                    message: 'All fields are required.',
-                });
-            }
-
             const user = await this.userService.create({
                 firstName,
                 lastName,
