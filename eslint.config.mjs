@@ -22,6 +22,7 @@ export default defineConfig(
             'dot-notation': 'error',
             '@typescript-eslint/require-await': 'off',
             '@typescript-eslint/no-unused-vars': 'off',
+            'no-console': 'warn',
         },
     },
 );
