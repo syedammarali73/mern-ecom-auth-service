@@ -4,6 +4,7 @@ import { db } from '../../src/db/index.js';
 import { users } from '../../src/db/schema.js';
 import { eq } from 'drizzle-orm';
 import { Roles } from '../../src/constants/index.js';
+import { PasswordService } from '../../src/services/PasswordService.js';
 
 describe('POST /auth/register', () => {
     afterEach(async () => {
@@ -18,7 +19,7 @@ describe('POST /auth/register', () => {
                 firstName: 'Syed',
                 lastName: 'Ali',
                 email: `test_${Date.now()}@gmail.com`,
-                password: 'secret',
+                password: 'secret123',
             };
             // Act
             const response = await request(app)
@@ -34,7 +35,7 @@ describe('POST /auth/register', () => {
                 firstName: 'Syed',
                 lastName: 'Ali',
                 email: `test_${Date.now()}@gmail.com`,
-                password: 'secret',
+                password: 'secret123',
             };
             // Act
             const response = await request(app)
@@ -52,7 +53,7 @@ describe('POST /auth/register', () => {
                 firstName: 'Syed',
                 lastName: 'Ali',
                 email: `test_${Date.now()}@gmail.com`,
-                password: 'secret',
+                password: 'secret123',
             };
             // Act
             await request(app).post('/auth/register').send(userData);
@@ -75,7 +76,7 @@ describe('POST /auth/register', () => {
                 firstName: 'Syed',
                 lastName: 'Ali',
                 email: `test_${Date.now()}@gmail.com`,
-                password: 'secret',
+                password: 'secret123',
             };
 
             const response = await request(app)
@@ -85,13 +86,34 @@ describe('POST /auth/register', () => {
             expect(response.body).toHaveProperty('id');
         });
 
+        it('should return valid response body', async () => {
+            const userData = {
+                firstName: 'Syed',
+                lastName: 'Ali',
+                email: `test_${Date.now()}@gmail.com`,
+                password: 'secret123',
+            };
+
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userData);
+
+            expect(response.body).toMatchObject({
+                id: expect.any(Number),
+                firstName: userData.firstName,
+                lastName: userData.lastName,
+                email: userData.email,
+                role: Roles.CUSTOMER,
+            });
+        });
+
         it('should store hashed password in DB', async () => {
             // Arrange
             const userData = {
                 firstName: 'Syed',
                 lastName: 'Ali',
                 email: `test_${Date.now()}@gmail.com`,
-                password: 'secret',
+                password: 'secret123',
             };
             // Act
             await request(app).post('/auth/register').send(userData);
@@ -104,9 +126,16 @@ describe('POST /auth/register', () => {
 
             const savedUser = result[0]!;
 
+            const pass = new PasswordService();
+            const isMatch = await pass.compare(
+                userData.password,
+                savedUser.password,
+            );
+
             expect(savedUser.password).toBeDefined();
             expect(savedUser.password).not.toBe(userData.password);
             expect(savedUser.password.length).toBeGreaterThan(20);
+            expect(isMatch).toBe(true);
         });
 
         it('should not return password in response', async () => {
@@ -114,7 +143,7 @@ describe('POST /auth/register', () => {
                 firstName: 'Syed',
                 lastName: 'Ali',
                 email: `test_${Date.now()}@gmail.com`,
-                password: 'secret',
+                password: 'secret123',
             };
 
             const response = await request(app)
@@ -130,7 +159,7 @@ describe('POST /auth/register', () => {
                 firstName: 'Syed',
                 lastName: 'Ali',
                 email: `test_${Date.now()}@gmail.com`,
-                password: 'secret',
+                password: 'secret123',
             };
             // Act
             await request(app).post('/auth/register').send(userData);
@@ -152,27 +181,84 @@ describe('POST /auth/register', () => {
             const userData = {
                 lastName: 'Ali',
                 email: `test_${Date.now()}@gmail.com`,
-                password: 'secret',
+                password: 'secret123',
             };
 
             const response = await request(app)
                 .post('/auth/register')
                 .send(userData);
+
+            const result = await db.select().from(users);
             expect(response.statusCode).toBe(400);
+
+            expect(result).toHaveLength(0);
+        });
+
+        it('should return 400 if lastName is missing', async () => {
+            const userData = {
+                firstName: 'Syed',
+                email: `test_${Date.now()}@gmail.com`,
+                password: 'secret123',
+            };
+
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userData);
+            const result = await db.select().from(users);
+
+            expect(response.statusCode).toBe(400);
+            expect(result).toHaveLength(0);
         });
 
         it('should return 400 if email is missing', async () => {
             const userData = {
                 firstName: 'Syed',
                 lastName: 'Ali',
-                password: 'secret',
+                password: 'secret123',
             };
 
             const response = await request(app)
                 .post('/auth/register')
                 .send(userData);
 
+            const result = await db.select().from(users);
+
             expect(response.statusCode).toBe(400);
+            expect(result).toHaveLength(0);
+        });
+
+        it('should return 400 if password is missing', async () => {
+            const userData = {
+                firstName: 'Syed',
+                lastName: 'Ali',
+                email: `test_${Date.now()}@gmail.com`,
+            };
+
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userData);
+            const result = await db.select().from(users);
+
+            expect(response.statusCode).toBe(400);
+            expect(result).toHaveLength(0);
+        });
+
+        it('should return 400 if password is less than 8 characters', async () => {
+            const userData = {
+                firstName: 'Syed',
+                lastName: 'Ali',
+                password: 'short',
+                email: `test_${Date.now()}@gmail.com`,
+            };
+
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userData);
+
+            const result = await db.select().from(users);
+
+            expect(response.status).toBe(400);
+            expect(result).toHaveLength(0);
         });
     });
 
@@ -182,7 +268,7 @@ describe('POST /auth/register', () => {
                 firstName: 'Syed',
                 lastName: 'Ali',
                 email: `test_syed@gmail.com`,
-                password: 'secret',
+                password: 'secret123',
             };
 
             await request(app).post('/auth/register').send(userData);
