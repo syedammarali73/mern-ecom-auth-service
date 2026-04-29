@@ -1,8 +1,14 @@
+import fs from 'node:fs';
+import path from 'path';
 import type { NextFunction, Response } from 'express';
 import type { RegisterUserRequest } from '../types/index.js';
 import { UserService } from '../services/UserService.js';
 import type { Logger } from 'winston';
 import { validationResult } from 'express-validator';
+import jwt, { type JwtPayload } from 'jsonwebtoken';
+import createHttpError from 'http-errors';
+import { fileURLToPath } from 'node:url';
+import { Config } from '../config/index.js';
 
 export class AuthController {
     constructor(
@@ -37,6 +43,53 @@ export class AuthController {
 
             this.logger.info('User has been registered', { id: user.id });
 
+            let privateKey: Buffer;
+            try {
+                const __filename = fileURLToPath(import.meta.url);
+                const __dirname = path.dirname(__filename);
+                privateKey = await fs.readFileSync(
+                    path.join(__dirname, '../../certs/private.pem'),
+                );
+            } catch (err) {
+                const error = createHttpError(
+                    500,
+                    'Error while reading private key',
+                );
+                return next(error);
+            }
+
+            const payload: JwtPayload = {
+                sub: String(user.id),
+                role: user.role,
+            };
+            const accessToken = jwt.sign(payload, privateKey, {
+                algorithm: 'RS256',
+                expiresIn: '1h',
+                issuer: 'auth-service',
+            });
+            const refreshToken = jwt.sign(
+                payload,
+                Config.REFRESH_TOKEN_SECRET!,
+                {
+                    algorithm: 'HS256',
+                    expiresIn: '1y',
+                    issuer: 'auth-service',
+                },
+            );
+
+            res.cookie('accessToken', accessToken, {
+                domain: 'localhost',
+                sameSite: 'strict',
+                maxAge: 1000 * 60 * 60, // 1hr
+                httpOnly: true,
+            });
+
+            res.cookie('refreshToken', refreshToken, {
+                domain: 'localhost',
+                sameSite: 'strict',
+                maxAge: 1000 * 60 * 60 * 24 * 365, // 1y
+                httpOnly: true,
+            });
             return res.status(201).json(user);
         } catch (err) {
             next(err);
