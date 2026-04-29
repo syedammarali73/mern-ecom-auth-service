@@ -5,6 +5,7 @@ import { users } from '../../src/db/schema.js';
 import { eq } from 'drizzle-orm';
 import { Roles } from '../../src/constants/index.js';
 import { PasswordService } from '../../src/services/PasswordService.js';
+import { isJWT } from '../utils/index.js';
 
 describe('POST /auth/register', () => {
     afterEach(async () => {
@@ -173,6 +174,43 @@ describe('POST /auth/register', () => {
 
             expect(savedUser).toHaveProperty('role');
             expect(savedUser.role).toBe(Roles.CUSTOMER);
+        });
+
+        it('should return the access token and refresh token inside a cookie', async () => {
+            // Arrange
+            const userData = {
+                firstName: 'Syed',
+                lastName: 'Ali',
+                email: `test_${Date.now()}@gmail.com`,
+                password: 'secret123',
+            };
+            // Act
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userData);
+
+            // Assert
+            interface Headers {
+                ['set-cookie']: string[];
+            }
+            let accessToken = null;
+            let refreshToken = null;
+            const cookies =
+                (response.headers as unknown as Headers)['set-cookie'] || [];
+            cookies.forEach((cookie) => {
+                if (cookie.startsWith('accessToken=')) {
+                    accessToken = cookie.split(';')[0]?.split('=')[1];
+                }
+                if (cookie.startsWith('refreshToken=')) {
+                    refreshToken = cookie.split(';')[0]?.split('=')[1];
+                }
+            });
+
+            expect(accessToken).not.toBeNull();
+            expect(refreshToken).not.toBeNull();
+
+            expect(isJWT(accessToken)).toBeTruthy();
+            expect(isJWT(refreshToken)).toBeTruthy();
         });
     });
 
