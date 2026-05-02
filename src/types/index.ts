@@ -10,3 +10,13 @@ export interface UserData {
 export interface RegisterUserRequest extends Request {
     body: UserData;
 }
+
+// created user
+export interface User {
+    id: number;
+    firstName: string;
+    lastName: string;
+    email: string;
+    role: string;
+    tenantId: number | null;
+}

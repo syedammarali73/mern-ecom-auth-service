@@ -5,17 +5,14 @@ import type { RegisterUserRequest } from '../types/index.js';
 import { UserService } from '../services/UserService.js';
 import type { Logger } from 'winston';
 import { validationResult } from 'express-validator';
-import jwt, { type JwtPayload } from 'jsonwebtoken';
-import createHttpError from 'http-errors';
-import { fileURLToPath } from 'node:url';
-import { Config } from '../config/index.js';
-import { db } from '../db/index.js';
-import { refreshTokens } from '../db/schema.js';
+import { type JwtPayload } from 'jsonwebtoken';
+import type { TokenService } from '../services/TokenService.js';
 
 export class AuthController {
     constructor(
         private userService: UserService,
         private logger: Logger,
+        private tokenService: TokenService,
     ) {}
     async register(
         req: RegisterUserRequest,
@@ -45,57 +42,23 @@ export class AuthController {
 
             this.logger.info('User has been registered', { id: user.id });
 
-            let privateKey: Buffer;
-            try {
-                const __filename = fileURLToPath(import.meta.url);
-                const __dirname = path.dirname(__filename);
-                privateKey = await fs.readFileSync(
-                    path.join(__dirname, '../../certs/private.pem'),
-                );
-            } catch (err) {
-                const error = createHttpError(
-                    500,
-                    'Error while reading private key',
-                );
-                return next(error);
-            }
-
             const payload: JwtPayload = {
                 sub: String(user.id),
                 role: user.role,
             };
-            const accessToken = jwt.sign(payload, privateKey, {
-                algorithm: 'RS256',
-                expiresIn: '1h',
-                issuer: 'auth-service',
-            });
+            const accessToken = this.tokenService.generateAccessToken(payload);
 
-            // Persist the refresh token
-            const MS_IN_YEAR = 1000 * 60 * 60 * 24 * 365; // 1y
-            // Todo: Leap year
-            const [tokenRow] = await db
-                .insert(refreshTokens)
-                .values({
-                    userId: user.id,
-                    expiresAt: new Date(Date.now() + MS_IN_YEAR),
-                })
-                .returning();
-            // console.log(newRefreshToken);
+            const newRefreshToken =
+                await this.tokenService.persistRefreshAccessToken(user);
 
-            if (!tokenRow) {
+            if (!newRefreshToken) {
                 throw new Error('Failed to create refresh token');
             }
 
-            const refreshToken = jwt.sign(
-                payload,
-                Config.REFRESH_TOKEN_SECRET!,
-                {
-                    algorithm: 'HS256',
-                    expiresIn: '1y',
-                    issuer: 'auth-service',
-                    jwtid: String(tokenRow.id),
-                },
-            );
+            const refreshToken = this.tokenService.generateRefreshToken({
+                ...payload,
+                id: String(newRefreshToken.id),
+            });
 
             res.cookie('accessToken', accessToken, {
                 domain: 'localhost',
