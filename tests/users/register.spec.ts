@@ -1,7 +1,7 @@
 import request from 'supertest';
 import app from '../../src/app.js';
 import { db } from '../../src/db/index.js';
-import { users } from '../../src/db/schema.js';
+import { refreshTokens, users } from '../../src/db/schema.js';
 import { eq } from 'drizzle-orm';
 import { Roles } from '../../src/constants/index.js';
 import { PasswordService } from '../../src/services/PasswordService.js';
@@ -211,6 +211,37 @@ describe('POST /auth/register', () => {
 
             expect(isJWT(accessToken)).toBeTruthy();
             expect(isJWT(refreshToken)).toBeTruthy();
+        });
+
+        it('should store the refresh token in the database', async () => {
+            // Arrange
+            const userData = {
+                firstName: 'Syed',
+                lastName: 'Ali',
+                email: `test_${Date.now()}@gmail.com`,
+                password: 'secret123',
+            };
+            // Act
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userData);
+
+            // Assert
+            const refreshTokensData = await db.select().from(refreshTokens);
+            expect(refreshTokensData).toHaveLength(1);
+            const token = refreshTokensData[0]!;
+            expect(token).toBeDefined();
+            expect(token.id).toBeDefined();
+            expect(token.userId).toBe(response.body.id);
+            expect(token.expiresAt).toBeInstanceOf(Date);
+            expect(token.expiresAt.getTime()).toBeGreaterThan(Date.now());
+
+            const tokensForUser = refreshTokensData.filter(
+                (t) => t.userId === response.body.id,
+            );
+            expect(tokensForUser).toHaveLength(1);
+            // expect(refreshTokensData[0]!.id);
+            // expect(response.body.id === refreshTokensData[0]?.userId);
         });
     });
 

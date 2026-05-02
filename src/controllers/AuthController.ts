@@ -9,6 +9,8 @@ import jwt, { type JwtPayload } from 'jsonwebtoken';
 import createHttpError from 'http-errors';
 import { fileURLToPath } from 'node:url';
 import { Config } from '../config/index.js';
+import { db } from '../db/index.js';
+import { refreshTokens } from '../db/schema.js';
 
 export class AuthController {
     constructor(
@@ -67,6 +69,23 @@ export class AuthController {
                 expiresIn: '1h',
                 issuer: 'auth-service',
             });
+
+            // Persist the refresh token
+            const MS_IN_YEAR = 1000 * 60 * 60 * 24 * 365; // 1y
+            // Todo: Leap year
+            const [tokenRow] = await db
+                .insert(refreshTokens)
+                .values({
+                    userId: user.id,
+                    expiresAt: new Date(Date.now() + MS_IN_YEAR),
+                })
+                .returning();
+            // console.log(newRefreshToken);
+
+            if (!tokenRow) {
+                throw new Error('Failed to create refresh token');
+            }
+
             const refreshToken = jwt.sign(
                 payload,
                 Config.REFRESH_TOKEN_SECRET!,
@@ -74,6 +93,7 @@ export class AuthController {
                     algorithm: 'HS256',
                     expiresIn: '1y',
                     issuer: 'auth-service',
+                    jwtid: String(tokenRow.id),
                 },
             );
 
