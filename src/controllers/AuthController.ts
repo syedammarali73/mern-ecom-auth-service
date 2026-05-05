@@ -1,5 +1,3 @@
-import fs from 'node:fs';
-import path from 'path';
 import type { NextFunction, Response } from 'express';
 import type { RegisterUserRequest } from '../types/index.js';
 import { UserService } from '../services/UserService.js';
@@ -7,12 +5,17 @@ import type { Logger } from 'winston';
 import { validationResult } from 'express-validator';
 import { type JwtPayload } from 'jsonwebtoken';
 import type { TokenService } from '../services/TokenService.js';
+import type { UserRepository } from '../repositories/UserRepository.js';
+import type { PasswordService } from '../services/PasswordService.js';
+import createHttpError from 'http-errors';
 
 export class AuthController {
     constructor(
         private userService: UserService,
         private logger: Logger,
         private tokenService: TokenService,
+        private userRepo: UserRepository,
+        private passwordService: PasswordService,
     ) {}
     async register(
         req: RegisterUserRequest,
@@ -73,7 +76,89 @@ export class AuthController {
                 maxAge: 1000 * 60 * 60 * 24 * 365, // 1y
                 httpOnly: true,
             });
-            return res.status(201).json(user);
+            return res.status(201).json({ id: user.id });
+        } catch (err) {
+            next(err);
+            return;
+        }
+    }
+
+    async login(req: RegisterUserRequest, res: Response, next: NextFunction) {
+        const result = validationResult(req);
+
+        if (!result.isEmpty()) {
+            return res.status(400).json({ errors: result.array() });
+        }
+
+        const { email, password } = req.body;
+
+        this.logger.debug('New request to login a user', {
+            email,
+            password: '******',
+        });
+
+        // Check if username(email) exists in database
+        // Compare password
+        // Generate tokens
+        // Add tokens to Cookies
+        // Return the response(id)
+        try {
+            const user = await this.userRepo.findByEmail(email);
+
+            if (!user) {
+                const error = createHttpError(
+                    401,
+                    'Email or password does not match.',
+                );
+                next(error);
+                return;
+            }
+            // Compare password
+            const passwordMatch = await this.passwordService.compare(
+                password,
+                user.password,
+            );
+            if (!passwordMatch) {
+                const error = createHttpError(
+                    401,
+                    'Email or password does not match.',
+                );
+                next(error);
+                return;
+            }
+            const payload: JwtPayload = {
+                sub: String(user.id),
+                role: user.role,
+            };
+            const accessToken = this.tokenService.generateAccessToken(payload);
+
+            const newRefreshToken =
+                await this.tokenService.persistRefreshAccessToken(user);
+
+            if (!newRefreshToken) {
+                throw new Error('Failed to create refresh token');
+            }
+
+            const refreshToken = this.tokenService.generateRefreshToken({
+                ...payload,
+                id: String(newRefreshToken.id),
+            });
+
+            res.cookie('accessToken', accessToken, {
+                domain: 'localhost',
+                sameSite: 'strict',
+                maxAge: 1000 * 60 * 60, // 1hr
+                httpOnly: true,
+            });
+
+            res.cookie('refreshToken', refreshToken, {
+                domain: 'localhost',
+                sameSite: 'strict',
+                maxAge: 1000 * 60 * 60 * 24 * 365, // 1y
+                httpOnly: true,
+            });
+            this.logger.info('User has been logged in', { id: user.id });
+            return res.status(200).json({ id: user.id });
         } catch (err) {
             next(err);
             return;
