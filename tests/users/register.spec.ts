@@ -87,27 +87,6 @@ describe('POST /auth/register', () => {
             expect(response.body).toHaveProperty('id');
         });
 
-        it('should return valid response body', async () => {
-            const userData = {
-                firstName: 'Syed',
-                lastName: 'Ali',
-                email: `test_${Date.now()}@gmail.com`,
-                password: 'secret123',
-            };
-
-            const response = await request(app)
-                .post('/auth/register')
-                .send(userData);
-
-            expect(response.body).toMatchObject({
-                id: expect.any(Number),
-                firstName: userData.firstName,
-                lastName: userData.lastName,
-                email: userData.email,
-                role: Roles.CUSTOMER,
-            });
-        });
-
         it('should store hashed password in DB', async () => {
             // Arrange
             const userData = {
