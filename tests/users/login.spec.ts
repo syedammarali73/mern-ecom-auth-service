@@ -13,7 +13,7 @@ const createTestUser = async () => {
     const user = {
         firstName: 'Test',
         lastName: 'User',
-        email: `test_${Date.now()}@gmail.com`,
+        email: `test_${crypto.randomUUID()}@gmail.com`,
         password: hashed,
         role: 'customer',
     };
@@ -22,7 +22,16 @@ const createTestUser = async () => {
 
     return { ...user, plainPassword };
 };
-const userData = await createTestUser();
+
+let userData: Awaited<ReturnType<typeof createTestUser>>;
+
+beforeAll(async () => {
+    userData = await createTestUser();
+});
+
+afterAll(async () => {
+    await db.delete(users);
+});
 
 describe('POST /auth/login', () => {
     describe('Given valid credentials', () => {
@@ -130,7 +139,7 @@ describe('POST /auth/login', () => {
 
     describe('Security', () => {
         describe('SQL Injection attempts', () => {
-            it('should return 401 for SQL injection in email field', async () => {
+            it('should return 400 for SQL injection in email field', async () => {
                 const response = await request(app).post('/auth/login').send({
                     email: "' OR 1=1 --",
                     password: 'anything',
