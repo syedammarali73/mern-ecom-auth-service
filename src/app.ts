@@ -7,11 +7,15 @@ import type { HttpError } from 'http-errors';
 import logger from './config/logger.js';
 import authRouter from './routes/auth.js';
 import cookieParser from 'cookie-parser';
+import path from 'node:path';
 
 const app = express();
 
 app.use(express.json());
 app.use(cookieParser());
+app.use(
+    express.static(path.join(process.cwd(), 'public'), { dotfiles: 'allow' }),
+);
 
 app.get('/', (req: Request, res: Response) => {
     res.send('Welcome to auth service');
