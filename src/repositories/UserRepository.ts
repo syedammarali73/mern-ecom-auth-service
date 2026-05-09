@@ -31,4 +31,13 @@ export class UserRepository {
 
         return result[0] || null;
     }
+
+    async findById(id: number) {
+        const [user] = await this.db
+            .select()
+            .from(users)
+            .where(eq(users.id, id));
+
+        return user ?? null;
+    }
 }

@@ -12,6 +12,8 @@ import logger from '../config/logger.js';
 import registerValidator from '../validators/register-validator.js';
 import { TokenService } from '../services/TokenService.js';
 import loginValidator from '../validators/login-validator.js';
+import authenticate from '../middlewares/authenticate.js';
+import type { AuthRequest } from '../types/index.js';
 
 const router = express.Router();
 
@@ -41,6 +43,10 @@ router.post(
     loginValidator,
     (req: Request, res: Response, next: NextFunction) =>
         authController.login(req, res, next),
+);
+
+router.get('/self', authenticate, (req: Request, res: Response) =>
+    authController.self(req as AuthRequest, res),
 );
 
 export default router;

@@ -1,5 +1,5 @@
-import type { NextFunction, Response } from 'express';
-import type { RegisterUserRequest } from '../types/index.js';
+import type { Response, NextFunction } from 'express';
+import type { AuthRequest, RegisterUserRequest } from '../types/index.js';
 import { UserService } from '../services/UserService.js';
 import type { Logger } from 'winston';
 import { validationResult } from 'express-validator';
@@ -163,5 +163,12 @@ export class AuthController {
             next(err);
             return;
         }
+    }
+
+    async self(req: AuthRequest, res: Response) {
+        // token: req.auth.sub
+        const user = await this.userRepo.findById(Number(req.auth.sub));
+
+        res.json({ ...user, password: undefined });
     }
 }

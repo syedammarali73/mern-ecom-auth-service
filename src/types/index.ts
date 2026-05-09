@@ -20,3 +20,10 @@ export interface User {
     role: string;
     tenantId: number | null;
 }
+
+export interface AuthRequest extends Request {
+    auth: {
+        sub: string;
+        role: string;
+    };
+}

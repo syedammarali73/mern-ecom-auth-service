@@ -17,6 +17,7 @@
   "license": "ISC",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
     "@types/http-errors": "^2.0.5",
     "@types/jest": "^30.0.0",
@@ -30,6 +31,8 @@
     "husky": "^9.1.7",
     "jest": "^30.3.0",
     "lint-staged": "^16.4.0",
+    "mock-jwks": "^2.1.1",
+    "nock": "^14.0.15",
     "nodemon": "^3.1.14",
     "prettier": "3.8.2",
     "ts-jest": "^29.4.9",
@@ -47,12 +50,15 @@
   "dependencies": {
     "@types/jsonwebtoken": "^9.0.10",
     "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
     "dotenv": "^17.4.2",
     "drizzle-orm": "^0.45.2",
     "express": "^5.2.1",
+    "express-jwt": "^8.5.1",
     "express-validator": "^7.3.2",
     "http-errors": "^2.0.1",
     "jsonwebtoken": "^9.0.3",
+    "jwks-rsa": "^2.1.5",
     "pg": "^8.20.0",
     "supertest": "^7.2.2",
     "winston": "^3.19.0"
