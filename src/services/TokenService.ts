@@ -45,7 +45,7 @@ export class TokenService {
         return refreshToken;
     }
 
-    async persistRefreshAccessToken(user: User) {
+    async persistRefreshToken(user: User) {
         // Persist the refresh token
         const MS_IN_YEAR = new Date();
         MS_IN_YEAR.setFullYear(MS_IN_YEAR.getFullYear() + 1);

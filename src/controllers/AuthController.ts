@@ -1,4 +1,4 @@
-import type { Response, NextFunction } from 'express';
+import type { Response, NextFunction, Request } from 'express';
 import type { AuthRequest, RegisterUserRequest } from '../types/index.js';
 import { UserService } from '../services/UserService.js';
 import type { Logger } from 'winston';
@@ -52,7 +52,7 @@ export class AuthController {
             const accessToken = this.tokenService.generateAccessToken(payload);
 
             const newRefreshToken =
-                await this.tokenService.persistRefreshAccessToken(user);
+                await this.tokenService.persistRefreshToken(user);
 
             if (!newRefreshToken) {
                 throw new Error('Failed to create refresh token');
@@ -133,7 +133,7 @@ export class AuthController {
             const accessToken = this.tokenService.generateAccessToken(payload);
 
             const newRefreshToken =
-                await this.tokenService.persistRefreshAccessToken(user);
+                await this.tokenService.persistRefreshToken(user);
 
             if (!newRefreshToken) {
                 throw new Error('Failed to create refresh token');
