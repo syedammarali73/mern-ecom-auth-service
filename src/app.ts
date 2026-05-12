@@ -6,6 +6,7 @@ import express, {
 import type { HttpError } from 'http-errors';
 import logger from './config/logger.js';
 import authRouter from './routes/auth.js';
+import tenantRouter from './routes/tenant.js';
 import cookieParser from 'cookie-parser';
 import path from 'node:path';
 
@@ -22,6 +23,7 @@ app.get('/', (req: Request, res: Response) => {
 });
 
 app.use('/auth', authRouter);
+app.use('/tenants', tenantRouter);
 
 // Global Error Handler
 app.use((err: HttpError, req: Request, res: Response, next: NextFunction) => {
