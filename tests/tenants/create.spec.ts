@@ -4,17 +4,17 @@ import { db } from '../../src/db/index.js';
 import { users } from '../../src/db/schema.js';
 
 describe('POST /tenants', () => {
+    const tenantData = {
+        name: 'Tenant name',
+        address: 'Tenant address',
+    };
+
     afterAll(async () => {
         await db.delete(users);
     });
 
     describe('Given all fields', () => {
         it('should return a 201 status code', async () => {
-            const tenantData = {
-                name: 'Tenant name',
-                address: 'Tenant address',
-            };
-
             const response = await request(app)
                 .post('/tenants')
                 .send(tenantData);
