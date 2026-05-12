@@ -5,14 +5,33 @@ import {
     tenants as tenantsTable,
     users as usersTable,
 } from '../../src/db/schema.js';
+import createJWKSMock from 'mock-jwks';
+import { Roles } from '../../src/constants/index.js';
 
 describe('POST /tenants', () => {
+    let jwks: ReturnType<typeof createJWKSMock>;
+    let adminToken: string; // accessToken
+
+    beforeAll(async () => {
+        jwks = createJWKSMock('http://localhost:5501');
+    });
+
     const tenantData = {
         name: 'Tenant name',
         address: 'Tenant address',
     };
 
+    beforeEach(async () => {
+        jwks.start();
+
+        adminToken = jwks.token({
+            sub: '1',
+            role: Roles.ADMIN,
+        });
+    });
+
     afterEach(async () => {
+        jwks.stop();
         await db.delete(usersTable);
         await db.delete(tenantsTable);
     });
@@ -21,13 +40,17 @@ describe('POST /tenants', () => {
         it('should return a 201 status code', async () => {
             const response = await request(app)
                 .post('/tenants')
+                .set('Cookie', [`accessToken=${adminToken};`])
                 .send(tenantData);
 
             expect(response.statusCode).toBe(201);
         });
 
         it('should create a tenant in the database', async () => {
-            await request(app).post('/tenants').send(tenantData);
+            await request(app)
+                .post('/tenants')
+                .set('Cookie', [`accessToken=${adminToken};`])
+                .send(tenantData);
 
             const tenants = await db.select().from(tenantsTable);
             const tenant = tenants[0]!;
