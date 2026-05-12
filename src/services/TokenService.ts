@@ -7,6 +7,7 @@ import { Config } from '../config/index.js';
 import { refreshTokens } from '../db/schema.js';
 import type { User } from '../types/index.js';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { eq } from 'drizzle-orm';
 
 export class TokenService {
     constructor(private db: NodePgDatabase) {}
@@ -58,5 +59,11 @@ export class TokenService {
             })
             .returning();
         return tokenRow;
+    }
+
+    async deleteRefreshToken(tokenId: number) {
+        return await this.db
+            .delete(refreshTokens)
+            .where(eq(refreshTokens.id, tokenId));
     }
 }

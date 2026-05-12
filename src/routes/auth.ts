@@ -14,6 +14,7 @@ import { TokenService } from '../services/TokenService.js';
 import loginValidator from '../validators/login-validator.js';
 import authenticate from '../middlewares/authenticate.js';
 import type { AuthRequest } from '../types/index.js';
+import validateRefreshToken from '../middlewares/validateRefreshToken.js';
 
 const router = express.Router();
 
@@ -47,6 +48,13 @@ router.post(
 
 router.get('/self', authenticate, (req: Request, res: Response) =>
     authController.self(req as AuthRequest, res),
+);
+
+router.post(
+    '/refresh',
+    validateRefreshToken,
+    (req: Request, res: Response, next: NextFunction) =>
+        authController.refresh(req as AuthRequest, res, next),
 );
 
 export default router;
