@@ -59,5 +59,16 @@ describe('POST /tenants', () => {
             expect(tenant.name).toBe(tenantData.name);
             expect(tenant.address).toBe(tenantData.address);
         });
+
+        it('should return 401 if user is not authenticated', async () => {
+            const response = await request(app)
+                .post('/tenants')
+                .send(tenantData);
+
+            const tenants = await db.select().from(tenantsTable);
+
+            expect(response.statusCode).toBe(401);
+            expect(tenants).toHaveLength(0);
+        });
     });
 });
