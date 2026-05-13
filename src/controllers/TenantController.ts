@@ -2,6 +2,8 @@ import type { NextFunction, Response } from 'express';
 import type { TenantService } from '../services/TenantService.js';
 import type { CreateTenantRequest } from '../types/index.js';
 import type { Logger } from 'winston';
+import { validationResult } from 'express-validator';
+import createHttpError from 'http-errors';
 
 export class TenantController {
     constructor(
@@ -9,13 +11,18 @@ export class TenantController {
         private logger: Logger,
     ) {}
     async create(req: CreateTenantRequest, res: Response, next: NextFunction) {
+        const result = validationResult(req);
+        if (!result.isEmpty()) {
+            return res.status(400).json({ errors: result.array() });
+        }
         const { name, address } = req.body;
         this.logger.debug('Request for creating a tenant', req.body);
         try {
             const tenant = await this.tenantService.create({ name, address });
 
             if (!tenant) {
-                throw new Error('Failed to create tenant');
+                const error = createHttpError(400, 'Failed to create tenant');
+                throw error;
             }
 
             this.logger.info('Tenant has been created.', { id: tenant.id });

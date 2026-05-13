@@ -10,6 +10,7 @@ import logger from '../config/logger.js';
 import authenticate from '../middlewares/authenticate.js';
 import { canAccess } from '../middlewares/canAccess.js';
 import { Roles } from '../constants/index.js';
+import createValidator from '../validators/tenants/createValidator.js';
 
 const router = express.Router();
 
@@ -18,6 +19,7 @@ const tenantController = new TenantController(tenantService, logger);
 
 router.post(
     '/',
+    createValidator,
     authenticate,
     canAccess([Roles.ADMIN]),
     (req: Request, res: Response, next: NextFunction) =>
