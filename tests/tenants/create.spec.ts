@@ -87,4 +87,64 @@ describe('POST /tenants', () => {
             expect(tenants).toHaveLength(0);
         });
     });
+
+    describe('validation errors', () => {
+        it('should return 400 if name is missing', async () => {
+            const response = await request(app)
+                .post('/tenants')
+                .set('Cookie', [`accessToken=${adminToken};`])
+                .send({
+                    address: tenantData.address,
+                });
+
+            const tenants = await db.select().from(tenantsTable);
+
+            expect(response.statusCode).toBe(400);
+            expect(tenants).toHaveLength(0);
+        });
+
+        it('should return 400 if address is missing', async () => {
+            const response = await request(app)
+                .post('/tenants')
+                .set('Cookie', [`accessToken=${adminToken};`])
+                .send({
+                    name: tenantData.name,
+                });
+
+            const tenants = await db.select().from(tenantsTable);
+
+            expect(response.statusCode).toBe(400);
+            expect(tenants).toHaveLength(0);
+        });
+
+        it('should return 400 if name is empty', async () => {
+            const response = await request(app)
+                .post('/tenants')
+                .set('Cookie', [`accessToken=${adminToken};`])
+                .send({
+                    name: '',
+                    address: tenantData.address,
+                });
+
+            const tenants = await db.select().from(tenantsTable);
+
+            expect(response.statusCode).toBe(400);
+            expect(tenants).toHaveLength(0);
+        });
+
+        it('should return 400 if address is empty', async () => {
+            const response = await request(app)
+                .post('/tenants')
+                .set('Cookie', [`accessToken=${adminToken};`])
+                .send({
+                    name: tenantData.name,
+                    address: '',
+                });
+
+            const tenants = await db.select().from(tenantsTable);
+
+            expect(response.statusCode).toBe(400);
+            expect(tenants).toHaveLength(0);
+        });
+    });
 });
