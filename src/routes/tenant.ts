@@ -8,6 +8,8 @@ import { TenantService } from '../services/TenantService.js';
 import { db } from '../db/index.js';
 import logger from '../config/logger.js';
 import authenticate from '../middlewares/authenticate.js';
+import { canAccess } from '../middlewares/canAccess.js';
+import { Roles } from '../constants/index.js';
 
 const router = express.Router();
 
@@ -17,6 +19,7 @@ const tenantController = new TenantController(tenantService, logger);
 router.post(
     '/',
     authenticate,
+    canAccess([Roles.ADMIN]),
     (req: Request, res: Response, next: NextFunction) =>
         tenantController.create(req, res, next),
 );
