@@ -70,5 +70,21 @@ describe('POST /tenants', () => {
             expect(response.statusCode).toBe(401);
             expect(tenants).toHaveLength(0);
         });
+
+        it('should return 403 if user is not an admin', async () => {
+            adminToken = jwks.token({
+                sub: '1',
+                role: Roles.MANAGER,
+            });
+            const response = await request(app)
+                .post('/tenants')
+                .set('Cookie', [`accessToken=${adminToken};`])
+                .send(tenantData);
+
+            const tenants = await db.select().from(tenantsTable);
+
+            expect(response.statusCode).toBe(403);
+            expect(tenants).toHaveLength(0);
+        });
     });
 });
