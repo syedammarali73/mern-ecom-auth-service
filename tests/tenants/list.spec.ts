@@ -46,22 +46,36 @@ describe('GET /tenants', () => {
 
         it('should return all tenants', async () => {
             // Assert
+            const tenantsData = [
+                {
+                    name: 'Tenant One',
+                    address: 'Address One',
+                },
+                {
+                    name: 'Tenant Two',
+                    address: 'Address Two',
+                },
+            ];
             const insertedTenants = await db
                 .insert(tenantTable)
-                .values(tenantData)
+                .values(tenantsData)
                 .returning();
 
             const response = await request(app)
                 .get('/tenants')
                 .set('Cookie', [`accessToken=${adminToken};`]);
 
-            const tenant = insertedTenants[0]!;
-
-            expect(response.body).toHaveLength(1);
-            expect(response.body[0]).toMatchObject({
-                id: tenant.id,
-                name: tenant.name,
-                address: tenant.address,
+            expect(response.body).toHaveLength(2);
+            insertedTenants.forEach((tenant) => {
+                expect(response.body).toEqual(
+                    expect.arrayContaining([
+                        expect.objectContaining({
+                            id: tenant.id,
+                            name: tenant.name,
+                            address: tenant.address,
+                        }),
+                    ]),
+                );
             });
         });
     });
