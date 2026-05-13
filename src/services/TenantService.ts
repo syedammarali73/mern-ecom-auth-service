@@ -12,4 +12,8 @@ export class TenantService {
 
         return tenant;
     }
+
+    async list() {
+        return await this.db.select().from(tenantTable);
+    }
 }

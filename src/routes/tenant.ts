@@ -26,4 +26,12 @@ router.post(
         tenantController.create(req, res, next),
 );
 
+router.get(
+    '/',
+    authenticate,
+    canAccess([Roles.ADMIN]),
+    (req: Request, res: Response, next: NextFunction) =>
+        tenantController.list(req, res, next),
+);
+
 export default router;
