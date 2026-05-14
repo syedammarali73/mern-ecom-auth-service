@@ -7,6 +7,7 @@ import {
 } from '../../src/db/schema.js';
 import createJWKSMock from 'mock-jwks';
 import { Roles } from '../../src/constants/index.js';
+import { eq } from 'drizzle-orm';
 
 describe('PATCH /tenants/:id', () => {
     let jwks: ReturnType<typeof createJWKSMock>;
@@ -55,6 +56,31 @@ describe('PATCH /tenants/:id', () => {
 
             // Assert
             expect(response.statusCode).toBe(200);
+        });
+
+        it('should update only provided fields', async () => {
+            // Arrange
+            const insertedTenants = await db
+                .insert(tenantTable)
+                .values(tenantData)
+                .returning();
+
+            const tenant = insertedTenants[0]!;
+
+            // Act
+            const response = await request(app)
+                .patch(`/tenants/${tenant.id}`)
+                .set('Cookie', [`accessToken=${adminToken};`])
+                .send({ name: 'tenant1' });
+
+            const updatedTenant = await db
+                .select()
+                .from(tenantTable)
+                .where(eq(tenantTable.id, tenant.id));
+
+            // Assert
+            expect(updatedTenant[0]?.name).toBe('tenant1');
+            expect(updatedTenant[0]?.address).toBe(tenantData.address);
         });
     });
 });
