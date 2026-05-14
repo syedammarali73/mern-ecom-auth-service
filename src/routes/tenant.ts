@@ -42,4 +42,12 @@ router.get(
         tenantController.getById(req, res, next),
 );
 
+router.patch(
+    '/:id',
+    authenticate,
+    canAccess([Roles.ADMIN]),
+    (req: Request, res: Response, next: NextFunction) =>
+        tenantController.update(req, res, next),
+);
+
 export default router;

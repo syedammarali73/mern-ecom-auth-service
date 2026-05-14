@@ -43,6 +43,7 @@ export class TenantController {
             return;
         }
     }
+
     async getById(req: Request, res: Response, next: NextFunction) {
         try {
             const tenant = await this.tenantService.getTenant(
@@ -55,6 +56,15 @@ export class TenantController {
             }
 
             return res.status(200).json({ id: tenant?.id });
+        } catch (err) {
+            next(err);
+            return;
+        }
+    }
+
+    async update(req: Request, res: Response, next: NextFunction) {
+        try {
+            res.json({});
         } catch (err) {
             next(err);
             return;

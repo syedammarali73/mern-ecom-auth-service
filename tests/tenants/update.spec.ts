@@ -1,0 +1,60 @@
+import app from '../../src/app.js';
+import request from 'supertest';
+import { db } from '../../src/db/index.js';
+import {
+    tenants as tenantTable,
+    users as usersTable,
+} from '../../src/db/schema.js';
+import createJWKSMock from 'mock-jwks';
+import { Roles } from '../../src/constants/index.js';
+
+describe('PATCH /tenants/:id', () => {
+    let jwks: ReturnType<typeof createJWKSMock>;
+    let adminToken: string;
+
+    beforeAll(async () => {
+        jwks = createJWKSMock('http://localhost:5501');
+    });
+
+    const tenantData = {
+        name: 'Tenant name',
+        address: 'Tenant address',
+    };
+
+    beforeEach(async () => {
+        jwks.start();
+
+        adminToken = jwks.token({
+            sub: '1',
+            role: Roles.ADMIN,
+        });
+    });
+
+    afterEach(async () => {
+        jwks.stop();
+        await db.delete(usersTable);
+        await db.delete(tenantTable);
+    });
+
+    describe('When tenant exists', () => {
+        it('should return a 200 status code', async () => {
+            // Arrange
+            const insertedTenants = await db
+                .insert(tenantTable)
+                .values(tenantData)
+                .returning();
+
+            const tenant = insertedTenants[0]!;
+            // update
+
+            // Act
+            const response = await request(app)
+                .patch(`/tenants/${tenant.id}`)
+                .set('Cookie', [`accessToken=${adminToken};`])
+                .send();
+
+            // Assert
+            expect(response.statusCode).toBe(200);
+        });
+    });
+});
