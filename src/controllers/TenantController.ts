@@ -43,4 +43,21 @@ export class TenantController {
             return;
         }
     }
+    async getById(req: Request, res: Response, next: NextFunction) {
+        try {
+            const tenant = await this.tenantService.getTenant(
+                Number(req.params.id),
+            );
+
+            if (!tenant) {
+                const error = createHttpError(404, 'Failed to create tenant');
+                throw error;
+            }
+
+            return res.status(200).json({ id: tenant?.id });
+        } catch (err) {
+            next(err);
+            return;
+        }
+    }
 }

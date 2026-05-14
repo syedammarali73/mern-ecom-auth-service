@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { tenants as tenantTable } from '../db/schema.js';
 import type { ITenant } from '../types/index.js';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
@@ -15,5 +16,13 @@ export class TenantService {
 
     async list() {
         return await this.db.select().from(tenantTable);
+    }
+
+    async getTenant(id: number) {
+        const [result] = await this.db
+            .select()
+            .from(tenantTable)
+            .where(eq(tenantTable.id, id));
+        return result;
     }
 }
