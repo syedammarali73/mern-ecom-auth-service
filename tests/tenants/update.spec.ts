@@ -108,7 +108,7 @@ describe('PATCH /tenants/:id', () => {
         });
     });
 
-    describe(' When unauthorized', () => {
+    describe('When unauthorized', () => {
         it('should return 403 for non-admin user', async () => {
             const customerToken = jwks.token({
                 sub: '1',
