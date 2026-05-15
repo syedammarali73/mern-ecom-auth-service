@@ -82,6 +82,23 @@ describe('PATCH /tenants/:id', () => {
             expect(updatedTenant[0]?.address).toBe(tenantData.address);
         });
 
+        it('should return 400 for empty payload', async () => {
+            const insertedTenants = await db
+                .insert(tenantTable)
+                .values(tenantData)
+                .returning();
+
+            const tenant = insertedTenants[0]!;
+
+            const response = await request(app)
+                .patch(`/tenants/${tenant.id}`)
+                .set('Cookie', [`accessToken=${adminToken};`])
+                .send({});
+
+            expect(response.statusCode).toBe(400);
+        });
+    });
+    describe(' When unauthorized', () => {
         it('should return 403 for non-admin user', async () => {
             const customerToken = jwks.token({
                 sub: '1',
@@ -101,22 +118,6 @@ describe('PATCH /tenants/:id', () => {
                 .send({ name: 'updated' });
 
             expect(response.statusCode).toBe(403);
-        });
-
-        it('should return 400 for empty payload', async () => {
-            const insertedTenants = await db
-                .insert(tenantTable)
-                .values(tenantData)
-                .returning();
-
-            const tenant = insertedTenants[0]!;
-
-            const response = await request(app)
-                .patch(`/tenants/${tenant.id}`)
-                .set('Cookie', [`accessToken=${adminToken};`])
-                .send({});
-
-            expect(response.statusCode).toBe(400);
         });
     });
 });
