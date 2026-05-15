@@ -37,7 +37,7 @@ describe('PATCH /tenants/:id', () => {
         await db.delete(tenantTable);
     });
 
-    describe('When tenant exists', () => {
+    describe('When authenticated as admin', () => {
         it('should return a 200 status code', async () => {
             // Arrange
             const insertedTenants = await db
@@ -46,7 +46,6 @@ describe('PATCH /tenants/:id', () => {
                 .returning();
 
             const tenant = insertedTenants[0]!;
-            // update
 
             // Act
             const response = await request(app)
