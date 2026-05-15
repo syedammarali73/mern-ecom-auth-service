@@ -82,5 +82,26 @@ describe('PATCH /tenants/:id', () => {
             expect(updatedTenant[0]?.name).toBe('tenant1');
             expect(updatedTenant[0]?.address).toBe(tenantData.address);
         });
+
+        it('should return 403 for non-admin user', async () => {
+            const customerToken = jwks.token({
+                sub: '1',
+                role: Roles.CUSTOMER,
+            });
+
+            const insertedTenants = await db
+                .insert(tenantTable)
+                .values(tenantData)
+                .returning();
+
+            const tenant = insertedTenants[0]!;
+
+            const response = await request(app)
+                .patch(`/tenants/${tenant.id}`)
+                .set('Cookie', [`accessToken=${customerToken};`])
+                .send({ name: 'updated' });
+
+            expect(response.statusCode).toBe(403);
+        });
     });
 });
