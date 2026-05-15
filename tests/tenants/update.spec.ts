@@ -97,6 +97,15 @@ describe('PATCH /tenants/:id', () => {
 
             expect(response.statusCode).toBe(400);
         });
+
+        it('should return 404 if tenant does not exist', async () => {
+            const response = await request(app)
+                .patch('/tenants/999999')
+                .set('Cookie', [`accessToken=${adminToken};`])
+                .send({ name: 'updated' });
+
+            expect(response.statusCode).toBe(404);
+        });
     });
 
     describe(' When unauthorized', () => {
