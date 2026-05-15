@@ -40,4 +40,13 @@ export class TenantService {
             .returning();
         return updatedTenant;
     }
+
+    async delete(id: number) {
+        const deletedTenant = await this.db
+            .delete(tenantTable)
+            .where(eq(tenantTable.id, id))
+            .returning();
+
+        return deletedTenant[0] || null;
+    }
 }

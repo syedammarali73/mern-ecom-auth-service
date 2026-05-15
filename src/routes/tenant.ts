@@ -50,4 +50,12 @@ router.patch(
         tenantController.update(req, res, next),
 );
 
+router.delete(
+    '/:id',
+    authenticate,
+    canAccess([Roles.ADMIN]),
+    (req: Request, res: Response, next: NextFunction) =>
+        tenantController.delete(req, res, next),
+);
+
 export default router;

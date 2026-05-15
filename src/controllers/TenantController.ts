@@ -83,4 +83,21 @@ export class TenantController {
             return;
         }
     }
+
+    async delete(req: Request, res: Response, next: NextFunction) {
+        try {
+            const deletedTenant = await this.tenantService.delete(
+                Number(req.params.id),
+            );
+
+            if (!deletedTenant) {
+                throw createHttpError(404, 'Tenant not found');
+            }
+
+            res.status(204).json({});
+        } catch (err) {
+            next(err);
+            return;
+        }
+    }
 }
