@@ -51,7 +51,7 @@ describe('PATCH /tenants/:id', () => {
             const response = await request(app)
                 .patch(`/tenants/${tenant.id}`)
                 .set('Cookie', [`accessToken=${adminToken};`])
-                .send();
+                .send({ name: 'tenant name' });
 
             // Assert
             expect(response.statusCode).toBe(200);
@@ -101,6 +101,22 @@ describe('PATCH /tenants/:id', () => {
                 .send({ name: 'updated' });
 
             expect(response.statusCode).toBe(403);
+        });
+
+        it('should return 400 for empty payload', async () => {
+            const insertedTenants = await db
+                .insert(tenantTable)
+                .values(tenantData)
+                .returning();
+
+            const tenant = insertedTenants[0]!;
+
+            const response = await request(app)
+                .patch(`/tenants/${tenant.id}`)
+                .set('Cookie', [`accessToken=${adminToken};`])
+                .send({});
+
+            expect(response.statusCode).toBe(400);
         });
     });
 });

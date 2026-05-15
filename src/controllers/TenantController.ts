@@ -64,6 +64,12 @@ export class TenantController {
 
     async update(req: Request, res: Response, next: NextFunction) {
         try {
+            if (Object.keys(req.body).length === 0) {
+                throw createHttpError(
+                    400,
+                    'At least one field is required for update',
+                );
+            }
             const updatedTenant = await this.tenantService.updateTenant(
                 Number(req.params.id),
                 req.body,
