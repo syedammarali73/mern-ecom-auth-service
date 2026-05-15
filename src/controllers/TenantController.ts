@@ -64,7 +64,16 @@ export class TenantController {
 
     async update(req: Request, res: Response, next: NextFunction) {
         try {
-            res.json({});
+            const updatedTenant = await this.tenantService.updateTenant(
+                Number(req.params.id),
+                req.body,
+            );
+
+            if (!updatedTenant) {
+                throw createHttpError(404, 'Tenant not found');
+            }
+
+            res.json(updatedTenant);
         } catch (err) {
             next(err);
             return;

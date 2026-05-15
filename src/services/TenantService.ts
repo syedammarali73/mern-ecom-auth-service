@@ -25,4 +25,19 @@ export class TenantService {
             .where(eq(tenantTable.id, id));
         return result;
     }
+
+    async updateTenant(
+        id: number,
+        tenantData: Partial<typeof tenantTable.$inferInsert>,
+    ) {
+        const [updatedTenant] = await this.db
+            .update(tenantTable)
+            .set({
+                ...tenantData,
+                updatedAt: new Date(),
+            })
+            .where(eq(tenantTable.id, id))
+            .returning();
+        return updatedTenant;
+    }
 }
