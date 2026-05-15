@@ -18,7 +18,7 @@ export class TenantService {
         return await this.db.select().from(tenantTable);
     }
 
-    async getTenant(id: number) {
+    async get(id: number) {
         const [result] = await this.db
             .select()
             .from(tenantTable)
@@ -26,7 +26,7 @@ export class TenantService {
         return result;
     }
 
-    async updateTenant(
+    async update(
         id: number,
         tenantData: Partial<typeof tenantTable.$inferInsert>,
     ) {
