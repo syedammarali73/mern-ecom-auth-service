@@ -98,6 +98,7 @@ describe('PATCH /tenants/:id', () => {
             expect(response.statusCode).toBe(400);
         });
     });
+
     describe(' When unauthorized', () => {
         it('should return 403 for non-admin user', async () => {
             const customerToken = jwks.token({
@@ -118,6 +119,23 @@ describe('PATCH /tenants/:id', () => {
                 .send({ name: 'updated' });
 
             expect(response.statusCode).toBe(403);
+        });
+    });
+
+    describe('When unauthenticated', () => {
+        it('should return 401 without access token', async () => {
+            const insertedTenants = await db
+                .insert(tenantTable)
+                .values(tenantData)
+                .returning();
+
+            const tenant = insertedTenants[0]!;
+
+            const response = await request(app)
+                .patch(`/tenants/${tenant.id}`)
+                .send({ name: 'updated' });
+
+            expect(response.statusCode).toBe(401);
         });
     });
 });
