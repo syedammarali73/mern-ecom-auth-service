@@ -46,7 +46,9 @@ export class TenantController {
 
     async getById(req: Request, res: Response, next: NextFunction) {
         try {
-            const tenant = await this.tenantService.get(Number(req.params.id));
+            const tenant = await this.tenantService.findById(
+                Number(req.params.id),
+            );
 
             if (!tenant) {
                 const error = createHttpError(404, 'Failed to create tenant');
