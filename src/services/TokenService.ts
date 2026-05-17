@@ -12,19 +12,18 @@ import { eq } from 'drizzle-orm';
 export class TokenService {
     constructor(private db: NodePgDatabase) {}
     generateAccessToken(payload: JwtPayload) {
-        let privateKey: Buffer;
+        let privateKey: string;
+        if (!Config.PRIVATE_KEY) {
+            const error = createHttpError(500, 'SECRET_KEY is not set');
+            throw error;
+        }
         try {
-            const __filename = fileURLToPath(import.meta.url);
-            const __dirname = path.dirname(__filename);
-            privateKey = fs.readFileSync(
-                path.join(__dirname, '../../certs/private.pem'),
-            );
+            privateKey = Config.PRIVATE_KEY;
         } catch (err) {
             const error = createHttpError(
                 500,
                 'Error while reading private key',
             );
-            // return next(error);
             throw error;
         }
         const accessToken = jwt.sign(payload, privateKey, {
