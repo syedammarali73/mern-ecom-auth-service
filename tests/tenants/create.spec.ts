@@ -7,6 +7,8 @@ import {
 } from '../../src/db/schema.js';
 import createJWKSMock from 'mock-jwks';
 import { Roles } from '../../src/constants/index.js';
+import { TenantService } from '../../src/services/TenantService.js';
+import { jest } from '@jest/globals';
 
 describe('POST /tenants', () => {
     let jwks: ReturnType<typeof createJWKSMock>;
@@ -145,6 +147,22 @@ describe('POST /tenants', () => {
 
             expect(response.statusCode).toBe(400);
             expect(tenants).toHaveLength(0);
+        });
+    });
+
+    describe('error handling', () => {
+        it('should handle tenant creation failure', async () => {
+            jest.spyOn(TenantService.prototype, 'create').mockResolvedValueOnce(
+                undefined as never,
+            );
+
+            const response = await request(app)
+                .post('/tenants')
+                .set('Cookie', [`accessToken=${adminToken}`])
+                .send(tenantData);
+
+            expect(response.statusCode).toBe(400);
+            expect(response.body.errors[0].msg).toBe('Failed to create tenant');
         });
     });
 });

@@ -7,6 +7,8 @@ import {
 } from '../../src/db/schema.js';
 import createJWKSMock from 'mock-jwks';
 import { Roles } from '../../src/constants/index.js';
+import { jest } from '@jest/globals';
+import { TenantService } from '../../src/services/TenantService.js';
 
 describe('DELETE /tenants/:id', () => {
     let jwks: ReturnType<typeof createJWKSMock>;
@@ -60,11 +62,25 @@ describe('DELETE /tenants/:id', () => {
 
         it('should return 404 if tenant does not exist', async () => {
             const response = await request(app)
-                .delete('/api/tenants/99999')
+                .delete('/tenants/99999')
                 .set('Cookie', [`accessToken=${adminToken}`])
                 .send();
 
             expect(response.statusCode).toBe(404);
+            expect(response.body.errors[0].msg).toBe('Tenant not found');
+        });
+
+        it('should handle delete tenant errors', async () => {
+            jest.spyOn(TenantService.prototype, 'delete').mockRejectedValueOnce(
+                new Error('Delete failed'),
+            );
+
+            const response = await request(app)
+                .delete('/tenants/1')
+                .set('Cookie', [`accessToken=${adminToken}`]);
+
+            expect(response.statusCode).toBe(500);
+            expect(response.body.errors[0].msg).toBe('Delete failed');
         });
     });
 

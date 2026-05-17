@@ -7,6 +7,8 @@ import {
 } from '../../src/db/schema.js';
 import createJWKSMock from 'mock-jwks';
 import { Roles } from '../../src/constants/index.js';
+import { jest } from '@jest/globals';
+import { TenantService } from '../../src/services/TenantService.js';
 
 describe('GET /tenants', () => {
     let jwks: ReturnType<typeof createJWKSMock>;
@@ -77,6 +79,20 @@ describe('GET /tenants', () => {
                     ]),
                 );
             });
+        });
+    });
+    describe('error handling', () => {
+        it('should handle list tenant errors', async () => {
+            jest.spyOn(TenantService.prototype, 'list').mockRejectedValueOnce(
+                new Error('Database error'),
+            );
+
+            const response = await request(app)
+                .get('/tenants')
+                .set('Cookie', [`accessToken=${adminToken};`]);
+
+            expect(response.statusCode).toBe(500);
+            expect(response.body.errors[0].msg).toBe('Database error');
         });
     });
 });
