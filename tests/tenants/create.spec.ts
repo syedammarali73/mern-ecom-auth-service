@@ -48,6 +48,14 @@ describe('POST /tenants', () => {
             expect(response.statusCode).toBe(201);
         });
 
+        it('should authenticate using authorization header token', async () => {
+            const response = await request(app)
+                .get('/tenants')
+                .set('Authorization', `Bearer ${adminToken}`);
+
+            expect(response.statusCode).toBe(200);
+        });
+
         it('should create a tenant in the database', async () => {
             await request(app)
                 .post('/tenants')
@@ -60,6 +68,14 @@ describe('POST /tenants', () => {
             expect(tenants).toHaveLength(1);
             expect(tenant.name).toBe(tenantData.name);
             expect(tenant.address).toBe(tenantData.address);
+        });
+
+        it('should return 401 when authorization token is undefined', async () => {
+            const response = await request(app)
+                .get('/tenants')
+                .set('Authorization', 'Bearer undefined');
+
+            expect(response.statusCode).toBe(401);
         });
 
         it('should return 401 if user is not authenticated', async () => {
