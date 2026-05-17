@@ -41,6 +41,6 @@
     "moduleDetection": "force",
     "skipLibCheck": true
   },
-  "include": ["src", "tests"],
-   "exclude": ["node_modules", "dist", "jest.config.ts"]
+  "include": ["src"],
+   "exclude": ["**/*.spec.ts","tests","node_modules", "dist", "jest.config.ts"]
 }
