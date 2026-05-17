@@ -11,7 +11,8 @@
         "format:check": "prettier src --check",
         "lint:check": "eslint src",
         "lint:fix": "eslint src --fix",
-        "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch --runInBand",
+        "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --no-cache --coverage --all --runInBand",
+        "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch --runInBand",
         "prepare": "husky"
     },
     "author": "Syed Ammar Ali <syedammarali73@gmail.com>",
