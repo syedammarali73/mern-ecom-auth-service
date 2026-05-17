@@ -1,6 +1,3 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import createHttpError from 'http-errors';
 import jwt, { type JwtPayload } from 'jsonwebtoken';
 import { Config } from '../config/index.js';
