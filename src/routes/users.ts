@@ -1,0 +1,30 @@
+import express, {
+    type NextFunction,
+    type Request,
+    type Response,
+} from 'express';
+import authenticate from '../middlewares/authenticate.js';
+import { UserController } from '../controllers/UserController.js';
+import { canAccess } from '../middlewares/canAccess.js';
+import { Roles } from '../constants/index.js';
+import { UserService } from '../services/UserService.js';
+import { UserRepository } from '../repositories/UserRepository.js';
+import { db } from '../db/index.js';
+import { PasswordService } from '../services/PasswordService.js';
+
+const router = express.Router();
+
+const userRepo = new UserRepository(db);
+const passwordService = new PasswordService();
+const userService = new UserService(userRepo, passwordService);
+const userController = new UserController(userService);
+
+router.post(
+    '/',
+    authenticate,
+    canAccess([Roles.ADMIN]),
+    (req: Request, res: Response, next: NextFunction) =>
+        userController.create(req, res, next),
+);
+
+export default router;

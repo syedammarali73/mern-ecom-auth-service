@@ -2,7 +2,6 @@ import type { DB } from '../db/types.js';
 import { users } from '../db/schema.js';
 import { eq } from 'drizzle-orm';
 import type { UserData } from '../types/index.js';
-import { Roles } from '../constants/index.js';
 
 export class UserRepository {
     constructor(private db: DB) {}
@@ -12,7 +11,6 @@ export class UserRepository {
             .insert(users)
             .values({
                 ...data,
-                role: Roles.CUSTOMER,
             })
             .returning();
 
