@@ -13,6 +13,8 @@ import path from 'node:path';
 
 const app = express();
 
+app.disable('x-powered-by');
+
 app.use(express.json());
 app.use(cookieParser());
 app.use(
