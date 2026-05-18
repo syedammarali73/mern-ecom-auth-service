@@ -5,8 +5,8 @@ import createHttpError from 'http-errors';
 
 export class UserService {
     constructor(
-        private userRepo: UserRepository,
-        private passwordService: PasswordService,
+        private readonly userRepo: UserRepository,
+        private readonly passwordService: PasswordService,
     ) {}
 
     async create(data: UserData) {
