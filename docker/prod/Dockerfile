@@ -23,6 +23,10 @@ RUN npm ci --omit=dev --ignore-scripts --legacy-peer-deps
 
 COPY --from=builder /app/dist ./dist
 
+RUN chown -R node:node /app
+
+USER node
+
 EXPOSE 5500
 
 CMD ["node", "dist/server.js"]
