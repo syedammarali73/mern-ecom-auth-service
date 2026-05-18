@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 import type { UserData } from '../types/index.js';
 
 export class UserRepository {
-    constructor(private db: DB) {}
+    constructor(private readonly db: DB) {}
 
     async create(data: UserData) {
         const result = await this.db
