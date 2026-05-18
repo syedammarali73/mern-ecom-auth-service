@@ -5,7 +5,7 @@ import { Pool } from 'pg';
 import logger from '../config/logger.js';
 
 export const pool = new Pool({
-    connectionString: Config.DATABASE_URL!,
+    connectionString: Config.DATABASE_URL,
 });
 
 export const db = drizzle(pool);

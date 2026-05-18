@@ -60,7 +60,7 @@ describe('POST /auth/logout', () => {
                 sub: String(userId),
                 id: String(tokenRow.id),
             },
-            Config.REFRESH_TOKEN_SECRET!,
+            Config.REFRESH_TOKEN_SECRET,
             {
                 algorithm: 'HS256',
                 issuer: 'auth-service',

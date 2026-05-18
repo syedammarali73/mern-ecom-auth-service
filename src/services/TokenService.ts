@@ -10,10 +10,6 @@ export class TokenService {
     constructor(private readonly db: NodePgDatabase) {}
     generateAccessToken(payload: JwtPayload) {
         let privateKey: string;
-        if (!Config.PRIVATE_KEY) {
-            const error = createHttpError(500, 'SECRET_KEY is not set');
-            throw error;
-        }
         try {
             privateKey = Config.PRIVATE_KEY;
         } catch (err) {
@@ -32,10 +28,6 @@ export class TokenService {
     }
 
     generateRefreshToken(payload: JwtPayload) {
-        if (!Config.REFRESH_TOKEN_SECRET) {
-            throw new Error('REFRESH_TOKEN_SECRET is missing');
-        }
-
         const refreshToken = jwt.sign(payload, Config.REFRESH_TOKEN_SECRET, {
             algorithm: 'HS256',
             expiresIn: '1y',

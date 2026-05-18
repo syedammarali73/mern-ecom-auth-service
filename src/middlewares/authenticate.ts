@@ -6,7 +6,7 @@ import type { AuthCookie } from '../types/index.js';
 
 export default expressjwt({
     secret: JwksClient.expressJwtSecret({
-        jwksUri: Config.JWKS_URI!,
+        jwksUri: Config.JWKS_URI,
         cache: true,
         rateLimit: true,
     }) as unknown as GetVerificationKey,

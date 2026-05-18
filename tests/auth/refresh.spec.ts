@@ -57,7 +57,7 @@ describe('POST /auth/refresh', () => {
                 sub: String(userId),
                 id: String(tokenRow.id),
             },
-            Config.REFRESH_TOKEN_SECRET!,
+            Config.REFRESH_TOKEN_SECRET,
             {
                 algorithm: 'HS256',
                 issuer: 'auth-service',
@@ -220,7 +220,7 @@ describe('POST /auth/refresh', () => {
                     sub: String(userData.createdUser.id),
                     id: '999999',
                 },
-                Config.REFRESH_TOKEN_SECRET!,
+                Config.REFRESH_TOKEN_SECRET,
                 {
                     algorithm: 'HS256',
                 },

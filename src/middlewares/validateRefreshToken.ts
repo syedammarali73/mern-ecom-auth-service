@@ -8,7 +8,7 @@ import { refreshTokens } from '../db/schema.js';
 import logger from '../config/logger.js';
 
 export default expressjwt({
-    secret: Config.REFRESH_TOKEN_SECRET!,
+    secret: Config.REFRESH_TOKEN_SECRET,
     algorithms: ['HS256'],
 
     getToken(req: Request) {
