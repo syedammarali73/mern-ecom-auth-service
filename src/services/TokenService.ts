@@ -32,7 +32,11 @@ export class TokenService {
     }
 
     generateRefreshToken(payload: JwtPayload) {
-        const refreshToken = jwt.sign(payload, Config.REFRESH_TOKEN_SECRET!, {
+        if (!Config.REFRESH_TOKEN_SECRET) {
+            throw new Error('REFRESH_TOKEN_SECRET is missing');
+        }
+
+        const refreshToken = jwt.sign(payload, Config.REFRESH_TOKEN_SECRET, {
             algorithm: 'HS256',
             expiresIn: '1y',
             issuer: 'auth-service',
