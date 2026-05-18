@@ -3,11 +3,11 @@ import { Config } from './config/index.js';
 import logger from './config/logger.js';
 import { initDB } from './db/index.js';
 
-const startServer = async (): Promise<void> => {
+const startServer = () => {
     const PORT = Config.PORT;
     try {
-        await initDB();
         app.listen(PORT, () => {
+            initDB();
             logger.info('Server listening on port', { port: PORT });
         });
     } catch (err) {
@@ -19,10 +19,4 @@ const startServer = async (): Promise<void> => {
     }
 };
 
-startServer().catch((err) => {
-    logger.error('Unhandled startup error', {
-        error: err,
-    });
-
-    process.exit(1);
-});
+startServer();
