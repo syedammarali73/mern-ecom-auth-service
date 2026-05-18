@@ -4,7 +4,7 @@ import type { ITenant } from '../types/index.js';
 import type { DB } from '../db/types.js';
 
 export class TenantService {
-    constructor(private db: DB) {}
+    constructor(private readonly db: DB) {}
     async create(tenantData: ITenant) {
         const [tenant] = await this.db
             .insert(tenantTable)
