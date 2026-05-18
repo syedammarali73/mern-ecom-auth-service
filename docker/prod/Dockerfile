@@ -6,7 +6,8 @@ COPY package*.json ./
 
 RUN npm ci --legacy-peer-deps
 
-COPY . .
+COPY tsconfig.json ./
+COPY src ./src
 
 RUN npm run build
 
