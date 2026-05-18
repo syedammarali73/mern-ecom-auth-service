@@ -7,7 +7,7 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { eq } from 'drizzle-orm';
 
 export class TokenService {
-    constructor(private db: NodePgDatabase) {}
+    constructor(private readonly db: NodePgDatabase) {}
     generateAccessToken(payload: JwtPayload) {
         let privateKey: string;
         if (!Config.PRIVATE_KEY) {
