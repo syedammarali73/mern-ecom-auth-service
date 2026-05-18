@@ -1,9 +1,9 @@
-import type { NextFunction, Request, Response } from 'express';
+import type { NextFunction, Response } from 'express';
 import type { UserService } from '../services/UserService.js';
 import type { CreateUserRequest } from '../types/index.js';
 
 export class UserController {
-    constructor(private userService: UserService) {}
+    constructor(private readonly userService: UserService) {}
     async create(req: CreateUserRequest, res: Response, next: NextFunction) {
         const { firstName, lastName, email, password, role, tenantId } =
             req.body;
