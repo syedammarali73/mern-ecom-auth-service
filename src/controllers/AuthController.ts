@@ -12,11 +12,11 @@ import { Roles } from '../constants/index.js';
 
 export class AuthController {
     constructor(
-        private userService: UserService,
-        private logger: Logger,
-        private tokenService: TokenService,
-        private userRepo: UserRepository,
-        private passwordService: PasswordService,
+        private readonly userService: UserService,
+        private readonly logger: Logger,
+        private readonly tokenService: TokenService,
+        private readonly userRepo: UserRepository,
+        private readonly passwordService: PasswordService,
     ) {}
     async register(
         req: RegisterUserRequest,
