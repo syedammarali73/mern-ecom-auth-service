@@ -6,6 +6,9 @@ import logger from '../config/logger.js';
 
 export const pool = new Pool({
     connectionString: Config.DATABASE_URL,
+    ssl: {
+        rejectUnauthorized: false,
+    },
 });
 
 export const db = drizzle(pool);
