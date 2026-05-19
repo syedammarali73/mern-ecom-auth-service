@@ -45,7 +45,7 @@ jobs:
         run: npm run build
 
       - name: SonarCloud Scan
-        uses: SonarSource/sonarqube-scan-action@v5
+        uses: SonarSource/sonarqube-scan-action@e44258f6e1f0d0fcb1d5f6763c4f2c8e64e5de0f
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -69,6 +69,6 @@ jobs:
 
       - name: Build Docker image
         run: docker build -t ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }} --platform linux/amd64 -f docker/prod/Dockerfile .
-        
+
       - name: Push Docker image to Docker Hub
         run: docker push ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
