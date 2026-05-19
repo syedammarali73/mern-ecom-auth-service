@@ -15,7 +15,11 @@ function getEnv(key: string): string {
 export const Config = {
     PORT: getEnv('PORT'),
     NODE_ENV: getEnv('NODE_ENV'),
-    DATABASE_URL: getEnv('DATABASE_URL'),
+    DB_HOST: getEnv('DB_HOST'),
+    DB_PORT: getEnv('DB_PORT'),
+    DB_NAME: getEnv('DB_NAME'),
+    DB_USER: getEnv('DB_USER'),
+    DB_PASSWORD: getEnv('DB_PASSWORD'),
     REFRESH_TOKEN_SECRET: getEnv('REFRESH_TOKEN_SECRET'),
     JWKS_URI: getEnv('JWKS_URI'),
     PRIVATE_KEY: getEnv('PRIVATE_KEY'),
