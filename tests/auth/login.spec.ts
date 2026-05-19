@@ -8,7 +8,7 @@ import { PasswordService } from '../../src/services/PasswordService.js';
 const createTestUser = async () => {
     const pass = new PasswordService();
     const plainPassword = 'secret123';
-    const hashed = await pass.hash(plainPassword);
+    const hashed = await pass.hash(plainPassword, 1);
 
     const user = {
         firstName: 'Test',
@@ -46,14 +46,12 @@ describe('POST /auth/login', () => {
             // Assert
             expect(response.statusCode).toBe(200);
         });
-
         it('should return tokens', async () => {
             // Act
             const response = await request(app).post('/auth/login').send({
                 email: userData.email,
                 password: userData.plainPassword,
             });
-            // console.log(response);
 
             interface Headers {
                 ['set-cookie']: string[];
@@ -80,7 +78,6 @@ describe('POST /auth/login', () => {
             expect(isJWT(refreshToken)).toBeTruthy();
         });
     });
-
     describe('Given invalid email', () => {
         it('should return 401', async () => {
             const response = await request(app).post('/auth/login').send({

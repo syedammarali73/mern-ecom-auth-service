@@ -9,16 +9,7 @@ import { eq } from 'drizzle-orm';
 export class TokenService {
     constructor(private readonly db: NodePgDatabase) {}
     generateAccessToken(payload: JwtPayload) {
-        let privateKey: string;
-        try {
-            privateKey = Config.PRIVATE_KEY;
-        } catch (err) {
-            const error = createHttpError(
-                500,
-                'Error while reading private key',
-            );
-            throw error;
-        }
+        const privateKey = Config.PRIVATE_KEY;
         const accessToken = jwt.sign(payload, privateKey, {
             algorithm: 'RS256',
             expiresIn: '1h',
