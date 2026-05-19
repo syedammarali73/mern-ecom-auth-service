@@ -4,6 +4,7 @@ import eslint from '@eslint/js';
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 import globals from 'globals';
+import etc from 'eslint-plugin-etc';
 
 export default defineConfig(
     {
@@ -12,6 +13,9 @@ export default defineConfig(
     eslint.configs.recommended,
     tseslint.configs.recommended,
     {
+        plugins: {
+            etc,
+        },
         languageOptions: {
             globals: {
                 ...globals.node,
@@ -23,6 +27,7 @@ export default defineConfig(
             '@typescript-eslint/require-await': 'off',
             '@typescript-eslint/no-unused-vars': 'warn',
             'no-console': 'warn',
+            'etc/no-commented-out-code': 'warn',
         },
     },
 );

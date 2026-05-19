@@ -30,6 +30,7 @@
         "@types/winston": "^2.4.4",
         "drizzle-kit": "^0.31.10",
         "eslint": "^10.2.0",
+        "eslint-plugin-etc": "^2.0.3",
         "globals": "^17.4.0",
         "husky": "^9.1.7",
         "jest": "^30.3.0",
