@@ -169,7 +169,7 @@ describe('POST /tenants', () => {
     describe('error handling', () => {
         it('should handle tenant creation failure', async () => {
             jest.spyOn(TenantService.prototype, 'create').mockResolvedValueOnce(
-                undefined as never,
+                undefined,
             );
 
             const response = await request(app)
