@@ -67,7 +67,7 @@ describe('PATCH /tenants/:id', () => {
             const tenant = insertedTenants[0]!;
 
             // Act
-            const response = await request(app)
+            await request(app)
                 .patch(`/tenants/${tenant.id}`)
                 .set('Cookie', [`accessToken=${adminToken};`])
                 .send({ name: 'tenant1' });

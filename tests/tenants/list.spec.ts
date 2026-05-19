@@ -18,11 +18,6 @@ describe('GET /tenants', () => {
         jwks = createJWKSMock('http://localhost:5501');
     });
 
-    const tenantData = {
-        name: 'Tenant name',
-        address: 'Tenant address',
-    };
-
     beforeEach(async () => {
         jwks.start();
 

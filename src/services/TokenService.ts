@@ -1,4 +1,3 @@
-import createHttpError from 'http-errors';
 import jwt, { type JwtPayload } from 'jsonwebtoken';
 import { Config } from '../config/index.js';
 import { refreshTokens } from '../db/schema.js';
