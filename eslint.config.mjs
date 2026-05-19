@@ -4,7 +4,7 @@ import eslint from '@eslint/js';
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 import globals from 'globals';
-import etc from 'eslint-plugin-etc';
+import sonarjs from 'eslint-plugin-sonarjs';
 
 export default defineConfig(
     {
@@ -14,7 +14,7 @@ export default defineConfig(
     tseslint.configs.recommended,
     {
         plugins: {
-            etc,
+            sonarjs,
         },
         languageOptions: {
             globals: {
@@ -27,7 +27,7 @@ export default defineConfig(
             '@typescript-eslint/require-await': 'off',
             '@typescript-eslint/no-unused-vars': 'warn',
             'no-console': 'warn',
-            'etc/no-commented-out-code': 'warn',
+            'sonarjs/no-commented-code': 'warn',
         },
     },
 );
