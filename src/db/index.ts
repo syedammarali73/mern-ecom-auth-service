@@ -1,11 +1,11 @@
-import { Config } from '../config/index.js';
-
-import { drizzle } from 'drizzle-orm/node-postgres';
-import { Pool } from 'pg';
-import logger from '../config/logger.js';
 import dns from 'node:dns';
 
 dns.setDefaultResultOrder('ipv4first');
+
+import { Config } from '../config/index.js';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { Pool } from 'pg';
+import logger from '../config/logger.js';
 
 export const pool = new Pool({
     host: Config.DB_HOST,
