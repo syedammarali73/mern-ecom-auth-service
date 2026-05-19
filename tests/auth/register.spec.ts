@@ -8,20 +8,28 @@ import { PasswordService } from '../../src/services/PasswordService.js';
 import { isJWT } from '../utils/index.js';
 
 describe('POST /auth/register', () => {
+    let userData: ReturnType<typeof createUserData>;
+    const passwordService = new PasswordService();
+
+    const createUserData = () => ({
+        firstName: 'Syed',
+        lastName: 'Ali',
+        email: `test_${crypto.randomUUID()}@gmail.com`,
+        password: 'secret123',
+    });
+
+    beforeEach(() => {
+        userData = createUserData();
+    });
+
     afterEach(async () => {
+        await db.delete(refreshTokens);
         await db.delete(users);
     });
 
     describe('Given all fields', () => {
         it('should return the 201 status code', async () => {
             // AAA
-            // Arrange
-            const userData = {
-                firstName: 'Syed',
-                lastName: 'Ali',
-                email: `test_${Date.now()}@gmail.com`,
-                password: 'secret123',
-            };
             // Act
             const response = await request(app)
                 .post('/auth/register')
@@ -31,13 +39,6 @@ describe('POST /auth/register', () => {
         });
 
         it('should return valid json response', async () => {
-            // Arrange
-            const userData = {
-                firstName: 'Syed',
-                lastName: 'Ali',
-                email: `test_${Date.now()}@gmail.com`,
-                password: 'secret123',
-            };
             // Act
             const response = await request(app)
                 .post('/auth/register')
@@ -49,13 +50,6 @@ describe('POST /auth/register', () => {
         });
 
         it('should persist the user in the database', async () => {
-            // Arrange
-            const userData = {
-                firstName: 'Syed',
-                lastName: 'Ali',
-                email: `test_${Date.now()}@gmail.com`,
-                password: 'secret123',
-            };
             // Act
             await request(app).post('/auth/register').send(userData);
             // Query specific user
@@ -73,28 +67,15 @@ describe('POST /auth/register', () => {
         });
 
         it('should return an id of the created user', async () => {
-            const userData = {
-                firstName: 'Syed',
-                lastName: 'Ali',
-                email: `test_${Date.now()}@gmail.com`,
-                password: 'secret123',
-            };
-
+            // Act
             const response = await request(app)
                 .post('/auth/register')
                 .send(userData);
-
+            // Assert
             expect(response.body).toHaveProperty('id');
         });
 
         it('should store hashed password in DB', async () => {
-            // Arrange
-            const userData = {
-                firstName: 'Syed',
-                lastName: 'Ali',
-                email: `test_${Date.now()}@gmail.com`,
-                password: 'secret123',
-            };
             // Act
             await request(app).post('/auth/register').send(userData);
 
@@ -106,8 +87,7 @@ describe('POST /auth/register', () => {
 
             const savedUser = result[0]!;
 
-            const pass = new PasswordService();
-            const isMatch = await pass.compare(
+            const isMatch = await passwordService.compare(
                 userData.password,
                 savedUser.password,
             );
@@ -119,13 +99,6 @@ describe('POST /auth/register', () => {
         });
 
         it('should not return password in response', async () => {
-            const userData = {
-                firstName: 'Syed',
-                lastName: 'Ali',
-                email: `test_${Date.now()}@gmail.com`,
-                password: 'secret123',
-            };
-
             const response = await request(app)
                 .post('/auth/register')
                 .send(userData);
@@ -134,13 +107,6 @@ describe('POST /auth/register', () => {
         });
 
         it('should assign a customer role', async () => {
-            // Arrange
-            const userData = {
-                firstName: 'Syed',
-                lastName: 'Ali',
-                email: `test_${Date.now()}@gmail.com`,
-                password: 'secret123',
-            };
             // Act
             await request(app).post('/auth/register').send(userData);
             // Assert
@@ -156,13 +122,6 @@ describe('POST /auth/register', () => {
         });
 
         it('should return the access token and refresh token inside a cookie', async () => {
-            // Arrange
-            const userData = {
-                firstName: 'Syed',
-                lastName: 'Ali',
-                email: `test_${Date.now()}@gmail.com`,
-                password: 'secret123',
-            };
             // Act
             const response = await request(app)
                 .post('/auth/register')
@@ -187,19 +146,14 @@ describe('POST /auth/register', () => {
 
             expect(accessToken).not.toBeNull();
             expect(refreshToken).not.toBeNull();
+            expect(cookies.join('')).toContain('HttpOnly');
+            expect(cookies.join('')).toContain('SameSite');
 
             expect(isJWT(accessToken)).toBeTruthy();
             expect(isJWT(refreshToken)).toBeTruthy();
         });
 
         it('should store the refresh token in the database', async () => {
-            // Arrange
-            const userData = {
-                firstName: 'Syed',
-                lastName: 'Ali',
-                email: `test_${Date.now()}@gmail.com`,
-                password: 'secret123',
-            };
             // Act
             const response = await request(app)
                 .post('/auth/register')
@@ -219,8 +173,6 @@ describe('POST /auth/register', () => {
                 (t) => t.userId === response.body.id,
             );
             expect(tokensForUser).toHaveLength(1);
-            // expect(refreshTokensData[0]!.id);
-            // expect(response.body.id === refreshTokensData[0]?.userId);
         });
     });
 
@@ -312,6 +264,7 @@ describe('POST /auth/register', () => {
 
     describe('Email already exists', () => {
         it('should return 409 if email already exists', async () => {
+            // Assert
             const userData = {
                 firstName: 'Syed',
                 lastName: 'Ali',
@@ -358,7 +311,7 @@ describe('POST /auth/register', () => {
             const userData = {
                 firstName: 'Syed',
                 lastName: 'Ali',
-                email: `TEST_${Date.now()}@GMAIL.COM`,
+                email: `TEST_${crypto.randomUUID()}@GMAIL.COM`,
                 password: 'secret123',
             };
 
