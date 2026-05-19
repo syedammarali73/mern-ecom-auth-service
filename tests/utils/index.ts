@@ -4,23 +4,12 @@ import { TenantService } from '../../src/services/TenantService.js';
 import { db } from '../../src/db/index.js';
 
 export const isJWT = (token: string | null): boolean => {
-    if (token === null) {
-        return false;
-    }
+    if (!token) return false;
 
     const parts = token.split('.');
-    if (parts.length !== 3) {
-        return false;
-    }
+    if (parts.length !== 3) return false;
 
-    try {
-        parts.forEach((part) => {
-            Buffer.from(part, 'base64').toString('utf-8');
-        });
-        return true;
-    } catch (err) {
-        return false;
-    }
+    return parts.every((part) => /^[A-Za-z0-9-_]+=*$/.test(part));
 };
 
 const tenantData = {
