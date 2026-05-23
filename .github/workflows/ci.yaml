@@ -13,11 +13,11 @@ jobs:
     # if: github.event_name == 'pull_request'
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           fetch-depth: 0
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@4
         with:
           node-version: 22
           cache: npm
@@ -39,7 +39,7 @@ jobs:
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           REFRESH_TOKEN_SECRET: ${{ secrets.REFRESH_TOKEN_SECRET }}
           JWKS_URI: ${{ secrets.JWKS_URI }}
-          PRIVATE_KEY: ${{ secrets.PRIVATE_KEY}}
+          PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
 
       - name: Build-ts
         run: npm run build
@@ -49,6 +49,13 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      
+      - name: Check Sonar Quality Gate
+        run: |
+          curl -s \
+            -u "${{ secrets.SONAR_TOKEN }}:" \
+            "https://sonarcloud.io/api/qualitygates/project_status?projectKey=syedammarali73_mern-ecom-auth-service" \
+            | jq
 
   build-and-push-docker:
     name: Build and Push Docker Image
@@ -60,7 +67,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@49933ea5288caeca8642d1e84afbd3f7d6820020
       - name: Log in to Docker Hub
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
         with:
