@@ -25,7 +25,6 @@ export default defineConfig(
         rules: {
             'dot-notation': 'error',
             '@typescript-eslint/require-await': 'off',
-            '@typescript-eslint/no-unused-vars': 'warn',
             'no-console': 'warn',
             'sonarjs/no-commented-code': 'warn',
         },
