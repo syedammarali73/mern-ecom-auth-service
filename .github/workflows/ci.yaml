@@ -51,6 +51,13 @@ jobs:
             echo "lcov missing"
             exit 1
           fi
+      - name: Debug lcov paths
+        run: |
+          echo "---- LCOV FILES ----"
+          grep "^SF:" coverage/lcov.info | head -20
+
+          echo "---- ROOT FILES ----"
+          find src -type f | head -20
 
       - name: SonarCloud Scan
         uses: SonarSource/sonarcloud-github-action@ffc3010689be73b8e5ae0c57ce35968afd7909e8
