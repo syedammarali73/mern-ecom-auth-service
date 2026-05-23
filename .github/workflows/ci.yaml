@@ -43,6 +43,8 @@ jobs:
 
       - name: Build-ts
         run: npm run build
+      - name: Verify coverage
+        run: ls -R coverage test -f coverage/lcov.info && echo "lcov exists"
 
       - name: SonarCloud Scan
         uses: SonarSource/sonarcloud-github-action@ffc3010689be73b8e5ae0c57ce35968afd7909e8
