@@ -44,7 +44,8 @@ jobs:
       - name: Build-ts
         run: npm run build
       - name: Verify coverage
-        run: ls -R coverage test -f coverage/lcov.info && echo "lcov exists"
+        run: ls -R coverage test 
+         test -f coverage/lcov.info && echo "lcov exists"
 
       - name: SonarCloud Scan
         uses: SonarSource/sonarcloud-github-action@ffc3010689be73b8e5ae0c57ce35968afd7909e8
@@ -54,10 +55,17 @@ jobs:
       
       - name: Check Sonar Quality Gate
         run: |
-          curl -s \
-            -u "${{ secrets.SONAR_TOKEN }}:" \
-            "https://sonarcloud.io/api/qualitygates/project_status?projectKey=syedammarali73_mern-ecom-auth-service" \
-            | jq
+          STATUS=$(curl -s \
+          -u "${{ secrets.SONAR_TOKEN }}:" \
+          "https://sonarcloud.io/api/qualitygates/project_status?projectKey=syedammarali73_mern-ecom-auth-service" \
+          | jq -r '.projectStatus.status')
+
+          echo "Quality Gate Status: $STATUS"
+
+           if [ "$STATUS" != "OK" ]; then
+            echo "Quality Gate failed"
+          exit 1
+          fi
 
   build-and-push-docker:
     name: Build and Push Docker Image
