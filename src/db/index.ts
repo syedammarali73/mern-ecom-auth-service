@@ -16,6 +16,7 @@ export const pool = new Pool({
     ssl: {
         rejectUnauthorized: false,
     },
+    idleTimeoutMillis: 1000,
 });
 
 export const db = drizzle(pool);
