@@ -40,6 +40,7 @@ jobs:
           REFRESH_TOKEN_SECRET: ${{ secrets.REFRESH_TOKEN_SECRET }}
           JWKS_URI: ${{ secrets.JWKS_URI }}
           PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
+          URL_ORIGIN: ${{ secrets.URL_ORIGIN }}
 
       - name: Build-ts
         run: npm run build
