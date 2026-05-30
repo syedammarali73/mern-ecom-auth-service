@@ -10,11 +10,19 @@ import tenantRouter from './routes/tenant.js';
 import userRouter from './routes/users.js';
 import cookieParser from 'cookie-parser';
 import path from 'node:path';
+import cors from 'cors';
+import { Config } from './config/index.js';
 
 const app = express();
 
 app.disable('x-powered-by');
 
+app.use(
+    cors({
+        origin: Config.URL_ORIGIN,
+        credentials: true,
+    }),
+);
 app.use(express.json());
 app.use(cookieParser());
 app.use(

@@ -23,4 +23,5 @@ export const Config = {
     REFRESH_TOKEN_SECRET: getEnv('REFRESH_TOKEN_SECRET'),
     JWKS_URI: getEnv('JWKS_URI'),
     PRIVATE_KEY: getEnv('PRIVATE_KEY'),
+    URL_ORIGIN: getEnv('URL_ORIGIN'),
 };
