@@ -169,9 +169,22 @@ export class AuthController {
 
     async self(req: AuthRequest, res: Response) {
         // token: req.auth.sub
-        const user = await this.userRepo.findById(Number(req.auth.sub));
+        const user = await this.userRepo.findByIdWithTenant(
+            Number(req.auth.sub),
+        );
 
-        res.json({ ...user, password: undefined });
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+
+        res.json({
+            id: user.user.id,
+            firstName: user.user.firstName,
+            lastName: user.user.lastName,
+            email: user.user.email,
+            role: user.user.role,
+            tenant: user.tenant,
+        });
     }
 
     async refresh(req: AuthRequest, res: Response, next: NextFunction) {

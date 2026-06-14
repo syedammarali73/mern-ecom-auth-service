@@ -1,5 +1,5 @@
 import type { DB } from '../db/types.js';
-import { users } from '../db/schema.js';
+import { tenants, users } from '../db/schema.js';
 import { eq } from 'drizzle-orm';
 import type { UserData } from '../types/index.js';
 
@@ -37,5 +37,18 @@ export class UserRepository {
             .where(eq(users.id, id));
 
         return user ?? null;
+    }
+
+    async findByIdWithTenant(id: number) {
+        const [result] = await this.db
+            .select({
+                user: users,
+                tenant: tenants,
+            })
+            .from(users)
+            .leftJoin(tenants, eq(users.tenantId, tenants.id))
+            .where(eq(users.id, id));
+
+        return result ?? null;
     }
 }
