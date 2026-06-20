@@ -7,6 +7,10 @@ export default defineConfig({
     schema: './src/db/schema.ts',
     dialect: 'postgresql',
     dbCredentials: {
-        url: Config.DATABASE_URL,
+        host: Config.DB_HOST,
+        port: Number(Config.DB_PORT),
+        user: Config.DB_USER,
+        password: Config.DB_PASSWORD,
+        database: Config.DB_NAME,
     },
 });
