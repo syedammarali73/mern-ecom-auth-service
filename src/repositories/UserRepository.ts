@@ -51,4 +51,19 @@ export class UserRepository {
 
         return result ?? null;
     }
+
+    async findAll() {
+        const result = await this.db
+            .select({
+                id: users.id,
+                firstName: users.firstName,
+                lastName: users.lastName,
+                email: users.email,
+                role: users.role,
+                tenant: users.tenantId,
+            })
+            .from(users);
+
+        return result;
+    }
 }
