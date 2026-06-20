@@ -24,7 +24,13 @@ export class UserService {
             password: hashedPassword,
         });
 
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { password: _, ...safeUser } = user;
         return safeUser;
+    }
+
+    async list() {
+        const users = await this.userRepo.findAll();
+        return users;
     }
 }
