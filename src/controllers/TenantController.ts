@@ -102,4 +102,15 @@ export class TenantController {
             return;
         }
     }
+
+    async search(req: Request, res: Response, next: NextFunction) {
+        try {
+            const search = req.query.query as string;
+            const tenants = await this.tenantService.search(search);
+            res.status(200).json(tenants);
+        } catch (err) {
+            next(err);
+            return;
+        }
+    }
 }

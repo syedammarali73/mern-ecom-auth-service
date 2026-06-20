@@ -35,6 +35,14 @@ router.get(
 );
 
 router.get(
+    '/search',
+    authenticate,
+    canAccess([Roles.ADMIN]),
+    (req: Request, res: Response, next: NextFunction) =>
+        tenantController.search(req, res, next),
+);
+
+router.get(
     '/:id',
     authenticate,
     canAccess([Roles.ADMIN]),
