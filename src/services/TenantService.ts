@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, ilike } from 'drizzle-orm';
 import { tenants as tenantTable } from '../db/schema.js';
 import type { ITenant } from '../types/index.js';
 import type { DB } from '../db/types.js';
@@ -48,5 +48,15 @@ export class TenantService {
             .returning();
 
         return deletedTenant || null;
+    }
+
+    async search(search: string) {
+        const result = await this.db
+            .select({ id: tenantTable.id, name: tenantTable.name })
+            .from(tenantTable)
+            .where(ilike(tenantTable.name, `%${search}%`))
+            .limit(20);
+
+        return result;
     }
 }
