@@ -16,6 +16,12 @@ function getEnv(key: string): string {
     return value;
 }
 
+if (process.env.NODE_ENV === 'test' && process.env.IS_TEST_DB !== 'true') {
+    throw new Error(
+        `Refusing to run tests against non-test database: ${process.env.DB_NAME}`,
+    );
+}
+
 export const Config = {
     PORT: getEnv('PORT'),
     NODE_ENV: getEnv('NODE_ENV'),
