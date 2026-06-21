@@ -5,8 +5,7 @@ import type { CreateUserRequest } from '../types/index.js';
 export class UserController {
     constructor(private readonly userService: UserService) {}
     async create(req: CreateUserRequest, res: Response, next: NextFunction) {
-        const { firstName, lastName, email, password, role, tenantId } =
-            req.body;
+        const { firstName, lastName, email, password, role, tenant } = req.body;
         try {
             const user = await this.userService.create({
                 firstName,
@@ -14,7 +13,7 @@ export class UserController {
                 email,
                 password,
                 role,
-                ...(tenantId !== undefined && { tenantId }),
+                ...(tenant !== undefined && { tenant }),
             });
             res.status(201).json({ id: user.id });
         } catch (err) {
