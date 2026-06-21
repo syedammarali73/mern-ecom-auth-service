@@ -11,6 +11,7 @@ export class UserRepository {
             .insert(users)
             .values({
                 ...data,
+                tenantId: data.tenant,
             })
             .returning();
 
