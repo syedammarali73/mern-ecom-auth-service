@@ -14,7 +14,13 @@
         "lint:fix": "eslint src --fix",
         "test": "cross-env NODE_ENV=test node --experimental-vm-modules node_modules/jest/bin/jest.js --no-cache --coverage --all --runInBand",
         "test:watch": "cross-env NODE_ENV=test node --experimental-vm-modules node_modules/jest/bin/jest.js --watch --runInBand",
-        "prepare": "husky"
+        "prepare": "husky",
+        "db:generate:dev": "cross-env NODE_ENV=dev npx drizzle-kit generate",
+        "db:push:dev": "cross-env NODE_ENV=dev npx drizzle-kit push",
+        "db:migrate:dev": "cross-env NODE_ENV=dev npx drizzle-kit migrate",
+        "db:push:test": "cross-env NODE_ENV=test npx drizzle-kit push",
+        "db:generate:test": "cross-env NODE_ENV=test npx drizzle-kit generate",
+        "db:migrate:test": "cross-env NODE_ENV=test npx drizzle-kit migrate"
     },
     "author": "Syed Ammar Ali <syedammarali73@gmail.com>",
     "license": "ISC",
