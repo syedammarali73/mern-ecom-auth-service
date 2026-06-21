@@ -34,6 +34,7 @@ describe('GET /users', () => {
                 .get(`/users`)
                 .set('Cookie', [`accessToken=${adminToken}`])
                 .send();
+            console.log(response);
 
             expect(response.statusCode).toBe(200);
         });
