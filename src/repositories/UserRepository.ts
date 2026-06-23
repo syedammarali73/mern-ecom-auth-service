@@ -11,7 +11,6 @@ export class UserRepository {
             .insert(users)
             .values({
                 ...data,
-                tenantId: data.tenant,
             })
             .returning();
 
@@ -47,7 +46,7 @@ export class UserRepository {
                 tenant: tenants,
             })
             .from(users)
-            .leftJoin(tenants, eq(users.tenantId, tenants.id))
+            .leftJoin(tenants, eq(users.tenant, tenants.id))
             .where(eq(users.id, id));
 
         return result ?? null;
@@ -61,7 +60,7 @@ export class UserRepository {
                 lastName: users.lastName,
                 email: users.email,
                 role: users.role,
-                tenant: users.tenantId,
+                tenant: users.tenant,
             })
             .from(users);
 

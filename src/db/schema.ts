@@ -22,7 +22,7 @@ export const users = pgTable('users', {
     email: varchar('email', { length: 255 }).notNull().unique(),
     password: varchar('password', { length: 255 }).notNull(),
     role: varchar('role', { length: 50 }).notNull(),
-    tenantId: integer('tenant_id').references(() => tenants.id, {
+    tenant: integer('tenant_id').references(() => tenants.id, {
         onDelete: 'set default',
     }),
 });
@@ -41,7 +41,7 @@ export const refreshTokens = pgTable('refreshTokens', {
 
 export const usersRelations = relations(users, ({ one }) => ({
     tenant: one(tenants, {
-        fields: [users.tenantId],
+        fields: [users.tenant],
         references: [tenants.id],
     }),
 }));
