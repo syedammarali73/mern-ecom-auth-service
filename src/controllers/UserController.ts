@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { UserService } from '../services/UserService.js';
-import type { CreateUserRequest } from '../types/index.js';
+import type { CreateUserRequest, UserQueryParams } from '../types/index.js';
+import { matchedData } from 'express-validator';
 
 export class UserController {
     constructor(private readonly userService: UserService) {}
@@ -23,9 +24,17 @@ export class UserController {
     }
 
     async getAll(req: Request, res: Response, next: NextFunction) {
+        const validatedQuery = matchedData(req, { onlyValidData: true });
         try {
-            const users = await this.userService.list();
-            res.json(users);
+            const users = await this.userService.list(
+                validatedQuery as UserQueryParams,
+            );
+            res.json({
+                currentPage: validatedQuery.currentPage as number,
+                perPage: validatedQuery.perPage as number,
+                total: users.total,
+                data: users.data,
+            });
         } catch (err) {
             next(err);
             return;
