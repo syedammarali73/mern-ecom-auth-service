@@ -11,6 +11,7 @@ import { UserService } from '../services/UserService.js';
 import { UserRepository } from '../repositories/UserRepository.js';
 import { db } from '../db/index.js';
 import { PasswordService } from '../services/PasswordService.js';
+import listUsersValidator from '../validators/users/list-users-validator.js';
 
 const router = express.Router();
 
@@ -31,6 +32,7 @@ router.get(
     '/',
     authenticate,
     canAccess([Roles.ADMIN]),
+    listUsersValidator,
     (req: Request, res: Response, next: NextFunction) =>
         userController.getAll(req, res, next),
 );

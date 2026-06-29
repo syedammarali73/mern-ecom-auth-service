@@ -1,4 +1,4 @@
-import type { UserData } from '../types/index.js';
+import type { UserData, UserQueryParams } from '../types/index.js';
 import type { UserRepository } from '../repositories/UserRepository.js';
 import type { PasswordService } from './PasswordService.js';
 import createHttpError from 'http-errors';
@@ -29,8 +29,10 @@ export class UserService {
         return safeUser;
     }
 
-    async list() {
-        const users = await this.userRepo.findAll();
+    async list(validatedQuery: UserQueryParams) {
+        const users = await this.userRepo.findAll(
+            validatedQuery as UserQueryParams,
+        );
         return users;
     }
 }

@@ -1,7 +1,7 @@
 import type { DB } from '../db/types.js';
 import { tenants, users } from '../db/schema.js';
-import { eq } from 'drizzle-orm';
-import type { UserData } from '../types/index.js';
+import { count, desc, eq } from 'drizzle-orm';
+import type { UserData, UserQueryParams } from '../types/index.js';
 
 export class UserRepository {
     constructor(private readonly db: DB) {}
@@ -52,7 +52,15 @@ export class UserRepository {
         return result ?? null;
     }
 
-    async findAll() {
+    async findAll(validatedQuery: UserQueryParams) {
+        const countResult = await this.db
+            .select({
+                total: count(),
+            })
+            .from(users);
+
+        const total = countResult[0]?.total ?? 0;
+
         const result = await this.db
             .select({
                 id: users.id,
@@ -62,8 +70,14 @@ export class UserRepository {
                 role: users.role,
                 tenant: users.tenant,
             })
-            .from(users);
+            .from(users)
+            .limit(validatedQuery.perPage)
+            .offset((validatedQuery.currentPage - 1) * validatedQuery.perPage)
+            .orderBy(desc(users.id));
 
-        return result;
+        return {
+            data: result,
+            total,
+        };
     }
 }
