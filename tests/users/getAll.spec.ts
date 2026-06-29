@@ -38,7 +38,7 @@ describe('GET /users', () => {
             expect(response.statusCode).toBe(200);
         });
 
-        it('should return users', async () => {
+        it('should retur paginated users', async () => {
             const tenant = await createTenant();
             const userData = createUserData(tenant.id);
 
@@ -53,8 +53,15 @@ describe('GET /users', () => {
                 .set('Cookie', [`accessToken=${adminToken}`])
                 .send();
 
-            expect(response.body).toHaveLength(1);
-            expect(response.body[0]).toEqual(
+            expect(response.body).toEqual(
+                expect.objectContaining({
+                    total: 1,
+                    data: expect.any(Array),
+                }),
+            );
+            expect(response.body.data).toHaveLength(1);
+
+            expect(response.body.data[0]).toEqual(
                 expect.objectContaining({
                     email: userData.email,
                     firstName: userData.firstName,
