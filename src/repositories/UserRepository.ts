@@ -1,7 +1,7 @@
 import type { DB } from '../db/types.js';
 import { tenants, users } from '../db/schema.js';
 import { count, desc, eq } from 'drizzle-orm';
-import type { UserData, UserQueryParams } from '../types/index.js';
+import type { UserData, QueryParams } from '../types/index.js';
 
 export class UserRepository {
     constructor(private readonly db: DB) {}
@@ -52,7 +52,7 @@ export class UserRepository {
         return result ?? null;
     }
 
-    async findAll(validatedQuery: UserQueryParams) {
+    async findAll(validatedQuery: QueryParams) {
         const countResult = await this.db
             .select({
                 total: count(),

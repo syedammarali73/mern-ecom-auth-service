@@ -54,7 +54,7 @@ export interface CreateUserRequest extends Request {
     body: UserData;
 }
 
-export interface UserQueryParams {
+export interface QueryParams {
     perPage: number;
     currentPage: number;
 }

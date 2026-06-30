@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { UserService } from '../services/UserService.js';
-import type { CreateUserRequest, UserQueryParams } from '../types/index.js';
+import type { CreateUserRequest, QueryParams } from '../types/index.js';
 import { matchedData } from 'express-validator';
 
 export class UserController {
@@ -27,7 +27,7 @@ export class UserController {
         const validatedQuery = matchedData(req, { onlyValidData: true });
         try {
             const users = await this.userService.list(
-                validatedQuery as UserQueryParams,
+                validatedQuery as QueryParams,
             );
             res.json({
                 currentPage: validatedQuery.currentPage as number,
