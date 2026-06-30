@@ -22,7 +22,6 @@ export class TokenService {
             algorithm: 'HS256',
             expiresIn: '1y',
             issuer: 'auth-service',
-            // jwtid: String(tokenRow.id),
             jwtid: String(payload.id),
         });
         return refreshToken;
