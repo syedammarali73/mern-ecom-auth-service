@@ -1,8 +1,8 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { TenantService } from '../services/TenantService.js';
-import type { CreateTenantRequest } from '../types/index.js';
+import type { CreateTenantRequest, QueryParams } from '../types/index.js';
 import type { Logger } from 'winston';
-import { validationResult } from 'express-validator';
+import { matchedData, validationResult } from 'express-validator';
 import createHttpError from 'http-errors';
 
 export class TenantController {
@@ -35,9 +35,17 @@ export class TenantController {
     }
 
     async list(req: Request, res: Response, next: NextFunction) {
+        const validatedQuery = matchedData(req, { onlyValidData: true });
         try {
-            const tenants = await this.tenantService.list();
-            return res.status(200).json(tenants);
+            const tenants = await this.tenantService.list(
+                validatedQuery as QueryParams,
+            );
+            return res.json({
+                currentPage: validatedQuery.currentPage as number,
+                perPage: validatedQuery.perPage as number,
+                total: tenants.total,
+                data: tenants.data,
+            });
         } catch (err) {
             next(err);
             return;

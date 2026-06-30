@@ -38,10 +38,11 @@ describe('GET /tenants', () => {
             const response = await request(app)
                 .get('/tenants')
                 .set('Cookie', [`accessToken=${adminToken};`]);
+
             expect(response.statusCode).toBe(200);
         });
 
-        it('should return all tenants', async () => {
+        it('should return paginated tenants', async () => {
             // Assert
             const tenantsData = [
                 {
@@ -62,9 +63,10 @@ describe('GET /tenants', () => {
                 .get('/tenants')
                 .set('Cookie', [`accessToken=${adminToken};`]);
 
-            expect(response.body).toHaveLength(2);
+            expect(response.body.total).toBe(2);
+
             insertedTenants.forEach((tenant) => {
-                expect(response.body).toEqual(
+                expect(response.body.data).toEqual(
                     expect.arrayContaining([
                         expect.objectContaining({
                             id: tenant.id,
@@ -76,6 +78,7 @@ describe('GET /tenants', () => {
             });
         });
     });
+
     describe('error handling', () => {
         it('should handle list tenant errors', async () => {
             jest.spyOn(TenantService.prototype, 'list').mockRejectedValueOnce(
