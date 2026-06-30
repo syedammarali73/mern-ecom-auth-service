@@ -11,6 +11,7 @@ import authenticate from '../middlewares/authenticate.js';
 import { canAccess } from '../middlewares/canAccess.js';
 import { Roles } from '../constants/index.js';
 import createValidator from '../validators/tenants/createValidator.js';
+import listTenantsValidator from '../validators/tenants/list-tenants-validator.js';
 
 const router = express.Router();
 
@@ -30,6 +31,7 @@ router.get(
     '/',
     authenticate,
     canAccess([Roles.ADMIN]),
+    listTenantsValidator,
     (req: Request, res: Response, next: NextFunction) =>
         tenantController.list(req, res, next),
 );
