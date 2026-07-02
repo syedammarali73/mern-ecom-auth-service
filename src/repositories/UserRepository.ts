@@ -91,9 +91,10 @@ export class UserRepository {
                 lastName: users.lastName,
                 email: users.email,
                 role: users.role,
-                tenant: users.tenant,
+                tenant: tenants,
             })
             .from(users)
+            .leftJoin(tenants, eq(users.tenant, tenants.id))
             .where(conditions.length ? and(...conditions) : undefined)
             .limit(validatedQuery.perPage)
             .offset((validatedQuery.currentPage - 1) * validatedQuery.perPage)
