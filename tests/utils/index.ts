@@ -36,3 +36,12 @@ export const createUserData = (tenantId: number) => ({
     tenant: tenantId,
     role: Roles.MANAGER,
 });
+
+export const createAdminData = (tenantId?: number) => ({
+    firstName: 'Syed',
+    lastName: 'Ali',
+    email: `test_${crypto.randomUUID()}@gmail.com`,
+    password: 'secret123',
+    tenant: tenantId || null,
+    role: Roles.ADMIN,
+});
