@@ -57,4 +57,6 @@ export interface CreateUserRequest extends Request {
 export interface QueryParams {
     perPage: number;
     currentPage: number;
+    q?: string;
+    role?: string;
 }

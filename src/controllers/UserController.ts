@@ -2,9 +2,13 @@ import type { NextFunction, Request, Response } from 'express';
 import type { UserService } from '../services/UserService.js';
 import type { CreateUserRequest, QueryParams } from '../types/index.js';
 import { matchedData } from 'express-validator';
+import type { Logger } from 'winston';
 
 export class UserController {
-    constructor(private readonly userService: UserService) {}
+    constructor(
+        private readonly userService: UserService,
+        private readonly logger: Logger,
+    ) {}
     async create(req: CreateUserRequest, res: Response, next: NextFunction) {
         const { firstName, lastName, email, password, role, tenant } = req.body;
         try {
@@ -29,6 +33,9 @@ export class UserController {
             const users = await this.userService.list(
                 validatedQuery as QueryParams,
             );
+
+            this.logger.info('All users have been fetched.');
+
             res.json({
                 currentPage: validatedQuery.currentPage as number,
                 perPage: validatedQuery.perPage as number,

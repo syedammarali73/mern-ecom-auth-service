@@ -1,6 +1,6 @@
 import type { DB } from '../db/types.js';
 import { tenants, users } from '../db/schema.js';
-import { count, desc, eq } from 'drizzle-orm';
+import { and, count, desc, eq, ilike, or, sql } from 'drizzle-orm';
 import type { UserData, QueryParams } from '../types/index.js';
 
 export class UserRepository {
@@ -53,11 +53,34 @@ export class UserRepository {
     }
 
     async findAll(validatedQuery: QueryParams) {
+        const conditions = [];
+
+        // Search
+        if (validatedQuery.q) {
+            const searchTerm = `%${validatedQuery.q}%`;
+
+            conditions.push(
+                or(
+                    ilike(
+                        sql`concat(${users.firstName}, ' ', ${users.lastName})`,
+                        searchTerm,
+                    ),
+                    ilike(users.email, searchTerm),
+                ),
+            );
+        }
+
+        // Role filter
+        if (validatedQuery.role) {
+            conditions.push(eq(users.role, validatedQuery.role));
+        }
+
         const countResult = await this.db
             .select({
                 total: count(),
             })
-            .from(users);
+            .from(users)
+            .where(conditions.length ? and(...conditions) : undefined);
 
         const total = countResult[0]?.total ?? 0;
 
@@ -71,6 +94,7 @@ export class UserRepository {
                 tenant: users.tenant,
             })
             .from(users)
+            .where(conditions.length ? and(...conditions) : undefined)
             .limit(validatedQuery.perPage)
             .offset((validatedQuery.currentPage - 1) * validatedQuery.perPage)
             .orderBy(desc(users.id));

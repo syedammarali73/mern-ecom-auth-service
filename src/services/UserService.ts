@@ -30,9 +30,6 @@ export class UserService {
     }
 
     async list(validatedQuery: QueryParams) {
-        const users = await this.userRepo.findAll(
-            validatedQuery as QueryParams,
-        );
-        return users;
+        return await this.userRepo.findAll(validatedQuery);
     }
 }

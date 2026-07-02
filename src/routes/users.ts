@@ -12,13 +12,14 @@ import { UserRepository } from '../repositories/UserRepository.js';
 import { db } from '../db/index.js';
 import { PasswordService } from '../services/PasswordService.js';
 import listUsersValidator from '../validators/users/list-users-validator.js';
+import logger from '../config/logger.js';
 
 const router = express.Router();
 
 const userRepo = new UserRepository(db);
 const passwordService = new PasswordService();
 const userService = new UserService(userRepo, passwordService);
-const userController = new UserController(userService);
+const userController = new UserController(userService, logger);
 
 router.post(
     '/',
