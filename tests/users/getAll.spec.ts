@@ -42,7 +42,7 @@ describe('GET /users', () => {
             expect(response.statusCode).toBe(200);
         });
 
-        it('should retur paginated users', async () => {
+        it('should return paginated users', async () => {
             const tenant = await createTenant();
             const userData = createUserData(tenant.id);
 
@@ -64,15 +64,29 @@ describe('GET /users', () => {
                 }),
             );
             expect(response.body.data).toHaveLength(1);
+            const data = response.body.data[0];
 
-            expect(response.body.data[0]).toEqual(
+            expect(data).toEqual(
                 expect.objectContaining({
-                    email: userData.email,
                     firstName: userData.firstName,
+                    email: userData.email,
                     role: userData.role,
-                    tenant: tenant.id,
                 }),
             );
+
+            if (tenant) {
+                expect(response.body.data[0].tenant).toEqual(
+                    expect.objectContaining({
+                        id: tenant.id,
+                        name: tenant.name,
+                        address: tenant.address,
+                        createdAt: expect.any(String),
+                        updatedAt: expect.any(String),
+                    }),
+                );
+            } else {
+                expect(data.tenant).toBeNull();
+            }
         });
 
         it('should search users by email', async () => {
