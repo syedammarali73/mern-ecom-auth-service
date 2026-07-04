@@ -21,6 +21,16 @@ export default checkSchema(
                 },
             },
         },
+
+        q: {
+            optional: true,
+            trim: true,
+            customSanitizer: {
+                options: (value) => {
+                    return value ? value : '';
+                },
+            },
+        },
     },
     ['query'],
 );
