@@ -60,3 +60,15 @@ export interface QueryParams {
     q?: string;
     role?: string;
 }
+
+export interface LimitedUserData {
+    firstName: string;
+    lastName: string;
+    role: string;
+    email: string;
+    tenant: number;
+}
+
+export interface UpdateUserRequest extends Request {
+    body: LimitedUserData;
+}

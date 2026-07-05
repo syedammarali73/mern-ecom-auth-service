@@ -7,7 +7,7 @@ export default checkSchema(
             trim: true,
             customSanitizer: {
                 options: (value) => {
-                    return value ? value : '';
+                    return value ?? '';
                 },
             },
         },
@@ -16,7 +16,7 @@ export default checkSchema(
             optional: true,
             customSanitizer: {
                 options: (value) => {
-                    return value ? value : '';
+                    return value ?? '';
                 },
             },
         },

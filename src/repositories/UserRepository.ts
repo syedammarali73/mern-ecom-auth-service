@@ -21,6 +21,27 @@ export class UserRepository {
         return result[0];
     }
 
+    async update(
+        userId: number,
+        data: {
+            firstName?: string;
+            lastName?: string;
+            role?: string;
+            email?: string;
+            tenant?: number | null;
+        },
+    ) {
+        const [updatedUser] = await this.db
+            .update(users)
+            .set({
+                ...data,
+            })
+            .where(eq(users.id, userId))
+            .returning();
+
+        return updatedUser ?? null;
+    }
+
     async findByEmail(email: string) {
         const result = await this.db
             .select()
