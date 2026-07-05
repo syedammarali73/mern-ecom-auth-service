@@ -69,6 +69,7 @@ describe('GET /users', () => {
             expect(data).toEqual(
                 expect.objectContaining({
                     firstName: userData.firstName,
+                    lastName: userData.lastName,
                     email: userData.email,
                     role: userData.role,
                 }),
