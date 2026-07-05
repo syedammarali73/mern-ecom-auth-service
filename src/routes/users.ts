@@ -13,6 +13,7 @@ import { db } from '../db/index.js';
 import { PasswordService } from '../services/PasswordService.js';
 import listUsersValidator from '../validators/users/list-users-validator.js';
 import logger from '../config/logger.js';
+import updateValidator from '../validators/users/update-validator.js';
 
 const router = express.Router();
 
@@ -27,6 +28,15 @@ router.post(
     canAccess([Roles.ADMIN]),
     (req: Request, res: Response, next: NextFunction) =>
         userController.create(req, res, next),
+);
+
+router.patch(
+    '/:id',
+    authenticate,
+    canAccess([Roles.ADMIN]),
+    updateValidator,
+    (req: Request, res: Response, next: NextFunction) =>
+        userController.update(req, res, next),
 );
 
 router.get(

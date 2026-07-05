@@ -1,8 +1,9 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { UserService } from '../services/UserService.js';
 import type { CreateUserRequest, QueryParams } from '../types/index.js';
-import { matchedData } from 'express-validator';
+import { matchedData, validationResult } from 'express-validator';
 import type { Logger } from 'winston';
+import createHttpError from 'http-errors';
 
 export class UserController {
     constructor(
@@ -21,6 +22,62 @@ export class UserController {
                 ...(tenant !== undefined && { tenant }),
             });
             res.status(201).json({ id: user.id });
+        } catch (err) {
+            next(err);
+            return;
+        }
+    }
+
+    async update(req: Request, res: Response, next: NextFunction) {
+        const result = validationResult(req);
+
+        if (!result.isEmpty()) {
+            return res.status(400).json({ errors: result.array() });
+        }
+
+        const userId = Number(req.params.id);
+
+        if (Number.isNaN(userId)) {
+            next(createHttpError(400, 'Invalid url param.'));
+            return;
+        }
+
+        const { firstName, lastName, role, email, tenant } = req.body;
+
+        try {
+            const existingUser = await this.userService.findById(userId);
+
+            if (!existingUser) {
+                throw createHttpError(404, 'User not found');
+            }
+
+            const effectiveRole = role ?? existingUser.role;
+
+            if (
+                effectiveRole !== 'admin' &&
+                (tenant === undefined || tenant === null || tenant === '')
+            ) {
+                throw createHttpError(
+                    400,
+                    'Tenant is required for non-admin users',
+                );
+            }
+
+            const updatedUser = await this.userService.update(userId, {
+                firstName,
+                lastName,
+                role,
+                email,
+                tenant,
+            });
+
+            if (!updatedUser) {
+                throw createHttpError(404, 'User not found');
+            }
+
+            this.logger.info('User has been updated', { id: userId });
+
+            return res.json(updatedUser);
         } catch (err) {
             next(err);
             return;
