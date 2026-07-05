@@ -2,6 +2,7 @@ import type { UserData, QueryParams, LimitedUserData } from '../types/index.js';
 import type { UserRepository } from '../repositories/UserRepository.js';
 import type { PasswordService } from './PasswordService.js';
 import createHttpError from 'http-errors';
+import { Roles } from '../constants/index.js';
 
 export class UserService {
     constructor(
@@ -17,10 +18,22 @@ export class UserService {
             throw error;
         }
 
+        const createData: UserData = {
+            firstName: data.firstName,
+            lastName: data.lastName,
+            email: data.email,
+            password: data.password,
+            role: data.role,
+        };
+
+        if (data.role !== Roles.ADMIN && data.tenant !== undefined) {
+            createData.tenant = data.tenant;
+        }
+
         const hashedPassword = await this.passwordService.hash(data.password);
 
         const user = await this.userRepo.create({
-            ...data,
+            ...createData,
             password: hashedPassword,
         });
 
