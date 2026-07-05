@@ -9,7 +9,7 @@ import createJWKSMock from 'mock-jwks';
 import { Roles } from '../../src/constants/index.js';
 import { createTenant } from '../utils/index.js';
 
-describe('GET /tenants/search', () => {
+describe('GET /tenants (search)', () => {
     let jwks: ReturnType<typeof createJWKSMock>;
     let adminToken: string; // accessToken
 
@@ -45,7 +45,7 @@ describe('GET /tenants/search', () => {
             const tenant = await createTenant();
 
             const response = await request(app)
-                .get(`/tenants/search?query=${tenant.name}`)
+                .get(`/tenants?q=${tenant.name}`)
                 .set('Cookie', [`accessToken=${adminToken}`])
                 .send();
 
@@ -56,16 +56,28 @@ describe('GET /tenants/search', () => {
             const tenant = await createTenant();
 
             const response = await request(app)
-                .get(`/tenants/search?query=${tenant.name}`)
+                .get(`/tenants?q=${tenant.name}`)
                 .set('Cookie', [`accessToken=${adminToken}`])
                 .send();
 
-            expect(response.body).toHaveLength(1);
+            expect(response.body.data).toHaveLength(1);
 
-            expect(response.body[0]).toEqual(
+            expect(response.body).toEqual(
+                expect.objectContaining({
+                    total: 1,
+                    data: expect.any(Array),
+                }),
+            );
+
+            const data = response.body.data[0];
+
+            expect(data).toEqual(
                 expect.objectContaining({
                     id: tenant.id,
                     name: tenant.name,
+                    address: tenant.address,
+                    createdAt: expect.any(String),
+                    updatedAt: expect.any(String),
                 }),
             );
         });
@@ -74,13 +86,12 @@ describe('GET /tenants/search', () => {
             await createTenant();
 
             const response = await request(app)
-                .get('/tenants/search?query=non-existent-tenant')
+                .get('/tenants?q=non-existent-tenant')
                 .set('Cookie', [`accessToken=${adminToken}`])
 
                 .send();
 
-            expect(response.statusCode).toBe(200);
-            expect(response.body).toEqual([]);
+            expect(response.body.data).toEqual([]);
         });
 
         it('should perform partial search', async () => {
@@ -89,12 +100,12 @@ describe('GET /tenants/search', () => {
             const partialName = tenant.name.substring(0, 3);
 
             const response = await request(app)
-                .get(`/tenants/search?query=${partialName}`)
+                .get(`/tenants?q=${partialName}`)
                 .set('Cookie', [`accessToken=${adminToken}`])
                 .send();
 
             expect(response.statusCode).toBe(200);
-            expect(response.body).toEqual(
+            expect(response.body.data).toEqual(
                 expect.arrayContaining([
                     expect.objectContaining({
                         id: tenant.id,
@@ -108,7 +119,7 @@ describe('GET /tenants/search', () => {
     describe('When authenticated as non-admin', () => {
         it('should return 403 status code', async () => {
             const response = await request(app)
-                .get('/tenants/search?query=test')
+                .get('/tenants?q=test')
                 .set('Cookie', [`accessToken=${userToken}`])
                 .send();
             expect(response.statusCode).toBe(403);
@@ -117,9 +128,7 @@ describe('GET /tenants/search', () => {
 
     describe('When not authenticated', () => {
         it('should return 401 status code', async () => {
-            const response = await request(app)
-                .get('/tenants/search?query=test')
-                .send();
+            const response = await request(app).get('/tenants?q=test').send();
 
             expect(response.statusCode).toBe(401);
         });
