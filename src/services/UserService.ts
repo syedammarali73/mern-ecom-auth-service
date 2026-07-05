@@ -34,19 +34,26 @@ export class UserService {
         data: Partial<LimitedUserData> & { tenant?: number | null },
     ) {
         try {
-            const updateData = {
+            const updateData: {
+                firstName?: string;
+                lastName?: string;
+                role?: string;
+                email?: string;
+                tenant?: number | null;
+            } = {
                 ...(data.firstName !== undefined && {
                     firstName: data.firstName,
                 }),
                 ...(data.lastName !== undefined && { lastName: data.lastName }),
                 ...(data.role !== undefined && { role: data.role }),
                 ...(data.email !== undefined && { email: data.email }),
-                ...(data.role === 'admin'
-                    ? { tenant: null }
-                    : data.tenant !== undefined
-                      ? { tenant: data.tenant }
-                      : {}),
             };
+
+            if (data.role === 'admin') {
+                updateData.tenant = null;
+            } else if (data.tenant !== undefined) {
+                updateData.tenant = data.tenant;
+            }
 
             return await this.userRepo.update(userId, updateData);
         } catch {

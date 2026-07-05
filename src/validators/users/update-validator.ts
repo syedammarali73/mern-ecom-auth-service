@@ -46,7 +46,7 @@ export default checkSchema({
                 }
 
                 if (Number.isNaN(Number(value))) {
-                    throw new Error('Tenant must be a valid number!');
+                    throw new TypeError('Tenant must be a valid number!');
                 }
 
                 return true;
