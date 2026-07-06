@@ -1,5 +1,5 @@
 import type { Response, NextFunction } from 'express';
-import type { AuthRequest, RegisterUserRequest } from '../types/index.js';
+import type { AuthRequest, RegisterUserRequest, User } from '../types/index.js';
 import { UserService } from '../services/UserService.js';
 import type { Logger } from 'winston';
 import { validationResult } from 'express-validator';
@@ -18,6 +18,50 @@ export class AuthController {
         private readonly userRepo: UserRepository,
         private readonly passwordService: PasswordService,
     ) {}
+
+    private setAuthCookies(
+        res: Response,
+        accessToken: string,
+        refreshToken: string,
+    ) {
+        res.cookie('accessToken', accessToken, {
+            domain: 'localhost',
+            sameSite: 'strict',
+            maxAge: 1000 * 60 * 60,
+            httpOnly: true,
+        });
+
+        res.cookie('refreshToken', refreshToken, {
+            domain: 'localhost',
+            sameSite: 'strict',
+            maxAge: 1000 * 60 * 60 * 24 * 365,
+            httpOnly: true,
+        });
+    }
+
+    private async issueTokens(user: User, res: Response) {
+        const payload: JwtPayload = {
+            sub: String(user.id),
+            role: user.role,
+        };
+
+        const accessToken = this.tokenService.generateAccessToken(payload);
+
+        const persistedToken =
+            await this.tokenService.persistRefreshToken(user);
+
+        if (!persistedToken) {
+            throw new Error('Failed to create refresh token');
+        }
+
+        const refreshToken = this.tokenService.generateRefreshToken({
+            ...payload,
+            id: String(persistedToken.id),
+        });
+
+        this.setAuthCookies(res, accessToken, refreshToken);
+    }
+
     async register(
         req: RegisterUserRequest,
         res: Response,
@@ -48,44 +92,13 @@ export class AuthController {
 
             this.logger.info('User has been registered', { id: user.id });
 
-            const payload: JwtPayload = {
-                sub: String(user.id),
-                role: user.role,
-            };
-            const accessToken = this.tokenService.generateAccessToken(payload);
-
-            const newRefreshToken =
-                await this.tokenService.persistRefreshToken(user);
-
-            if (!newRefreshToken) {
-                throw new Error('Failed to create refresh token');
-            }
-
-            const refreshToken = this.tokenService.generateRefreshToken({
-                ...payload,
-                id: String(newRefreshToken.id),
-            });
-
-            res.cookie('accessToken', accessToken, {
-                domain: 'localhost',
-                sameSite: 'strict',
-                maxAge: 1000 * 60 * 60, // 1hr
-                httpOnly: true,
-            });
-
-            res.cookie('refreshToken', refreshToken, {
-                domain: 'localhost',
-                sameSite: 'strict',
-                maxAge: 1000 * 60 * 60 * 24 * 365, // 1y
-                httpOnly: true,
-            });
+            await this.issueTokens(user, res);
 
             this.logger.info('User has been created', { id: user.id });
 
             return res.status(201).json({ id: user.id });
         } catch (err) {
-            next(err);
-            return;
+            return next(err);
         }
     }
 
@@ -116,8 +129,7 @@ export class AuthController {
                     401,
                     'Email or password does not match.',
                 );
-                next(error);
-                return;
+                return next(error);
             }
             // Compare password
             const passwordMatch = await this.passwordService.compare(
@@ -136,44 +148,14 @@ export class AuthController {
                 next(error);
                 return;
             }
-            const payload: JwtPayload = {
-                sub: String(user.id),
-                role: user.role,
-            };
-            const accessToken = this.tokenService.generateAccessToken(payload);
 
-            const newRefreshToken =
-                await this.tokenService.persistRefreshToken(user);
-
-            if (!newRefreshToken) {
-                throw new Error('Failed to create refresh token');
-            }
-
-            const refreshToken = this.tokenService.generateRefreshToken({
-                ...payload,
-                id: String(newRefreshToken.id),
-            });
-
-            res.cookie('accessToken', accessToken, {
-                domain: 'localhost',
-                sameSite: 'strict',
-                maxAge: 1000 * 60 * 60, // 1hr
-                httpOnly: true,
-            });
-
-            res.cookie('refreshToken', refreshToken, {
-                domain: 'localhost',
-                sameSite: 'strict',
-                maxAge: 1000 * 60 * 60 * 24 * 365, // 1y
-                httpOnly: true,
-            });
+            await this.issueTokens(user, res);
 
             this.logger.info('User has been logged in', { id: user.id });
 
             return res.status(200).json({ id: user.id });
         } catch (err) {
-            next(err);
-            return;
+            return next(err);
         }
     }
 
@@ -209,8 +191,7 @@ export class AuthController {
                 tenant: user.tenant,
             });
         } catch (err) {
-            next(err);
-            return;
+            return next(err);
         }
     }
 
@@ -264,17 +245,18 @@ export class AuthController {
 
             return res.status(200).json({ id: user.id });
         } catch (err) {
-            next(err);
-            return;
+            return next(err);
         }
     }
 
     async logout(req: AuthRequest, res: Response, next: NextFunction) {
         try {
             await this.tokenService.deleteRefreshToken(Number(req.auth.id));
+
             this.logger.info('Refresh Token has been deleted', {
                 id: req.auth.id,
             });
+
             this.logger.info('User has been logged out', { id: req.auth.sub });
 
             res.clearCookie('accessToken');
@@ -282,8 +264,7 @@ export class AuthController {
 
             res.json({});
         } catch (err) {
-            next(err);
-            return;
+            return next(err);
         }
     }
 }
