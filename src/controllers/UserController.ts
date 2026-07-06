@@ -11,6 +11,12 @@ export class UserController {
         private readonly logger: Logger,
     ) {}
     async create(req: CreateUserRequest, res: Response, next: NextFunction) {
+        // Validation
+        const result = validationResult(req);
+
+        if (!result.isEmpty()) {
+            return next(createHttpError(400, result.array()));
+        }
         const { firstName, lastName, email, password, role, tenant } = req.body;
         try {
             const user = await this.userService.create({
@@ -22,7 +28,7 @@ export class UserController {
                 ...(tenant !== undefined && { tenant }),
             });
 
-            res.status(201).json({ id: user.id });
+            return res.status(201).json({ id: user.id });
         } catch (err) {
             next(err);
             return;
@@ -33,7 +39,7 @@ export class UserController {
         const result = validationResult(req);
 
         if (!result.isEmpty()) {
-            return res.status(400).json({ errors: result.array() });
+            return next(createHttpError(400, result.array()));
         }
 
         const userId = Number(req.params.id);
@@ -73,7 +79,7 @@ export class UserController {
             });
 
             if (!updatedUser) {
-                throw createHttpError(404, 'User not found');
+                return next(createHttpError(404, 'User not found'));
             }
 
             this.logger.info('User has been updated', { id: userId });

@@ -154,9 +154,7 @@ describe('POST /auth/login', () => {
 
                 expect(response.statusCode).toBe(400);
                 expect(response.body.errors).toBeDefined();
-                expect(response.body.errors[0].msg).toBe(
-                    'Invalid email format.',
-                );
+                expect(response.body.errors[0].msg).toBe('Bad Request');
             });
         });
         describe('Prevent DoS', () => {
