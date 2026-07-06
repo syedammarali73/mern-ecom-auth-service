@@ -29,6 +29,7 @@
         "@types/node": "^25.6.0",
         "@types/pg": "^8.20.0",
         "@types/supertest": "^7.2.0",
+        "@types/uuid": "^10.0.0",
         "@types/winston": "^2.4.4",
         "cross-env": "^10.1.0",
         "drizzle-kit": "^0.31.10",
@@ -69,6 +70,7 @@
         "jsonwebtoken": "^9.0.3",
         "jwks-rsa": "^2.1.5",
         "pg": "^8.20.0",
+        "uuid": "^14.0.1",
         "winston": "^3.19.0"
     }
 }

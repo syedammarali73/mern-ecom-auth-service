@@ -26,8 +26,9 @@ export class AuthController {
         const result = validationResult(req);
 
         if (!result.isEmpty()) {
-            return res.status(400).json({ errors: result.array() });
+            return next(createHttpError(400, result.array()));
         }
+
         const { firstName, lastName, email, password } = req.body;
 
         this.logger.debug('New request to register a user', {
@@ -78,6 +79,9 @@ export class AuthController {
                 maxAge: 1000 * 60 * 60 * 24 * 365, // 1y
                 httpOnly: true,
             });
+
+            this.logger.info('User has been created', { id: user.id });
+
             return res.status(201).json({ id: user.id });
         } catch (err) {
             next(err);
@@ -89,7 +93,7 @@ export class AuthController {
         const result = validationResult(req);
 
         if (!result.isEmpty()) {
-            return res.status(400).json({ errors: result.array() });
+            return next(createHttpError(400, result.array()));
         }
 
         const { email, password } = req.body;
@@ -121,6 +125,10 @@ export class AuthController {
                 user.password,
             );
             if (!passwordMatch) {
+                this.logger.warn('Login failed', {
+                    email,
+                    reason: 'Invalid password',
+                });
                 const error = createHttpError(
                     401,
                     'Email or password does not match.',
@@ -159,7 +167,9 @@ export class AuthController {
                 maxAge: 1000 * 60 * 60 * 24 * 365, // 1y
                 httpOnly: true,
             });
+
             this.logger.info('User has been logged in', { id: user.id });
+
             return res.status(200).json({ id: user.id });
         } catch (err) {
             next(err);
@@ -167,24 +177,41 @@ export class AuthController {
         }
     }
 
-    async self(req: AuthRequest, res: Response) {
-        // token: req.auth.sub
-        const user = await this.userRepo.findByIdWithTenant(
-            Number(req.auth.sub),
-        );
-
-        if (!user) {
-            return res.status(404).json({ message: 'User not found' });
+    async self(req: AuthRequest, res: Response, next: NextFunction) {
+        if (!req.auth?.sub || Number.isNaN(Number(req.auth.sub))) {
+            return next(createHttpError(400, 'Invalid auth token payload'));
         }
 
-        res.json({
-            id: user.user.id,
-            firstName: user.user.firstName,
-            lastName: user.user.lastName,
-            email: user.user.email,
-            role: user.user.role,
-            tenant: user.tenant,
-        });
+        try {
+            this.logger.debug('Request for fetching self user', {
+                id: req.auth.sub,
+            });
+
+            // token: req.auth.sub
+            const user = await this.userRepo.findByIdWithTenant(
+                Number(req.auth.sub),
+            );
+
+            if (!user) {
+                return next(createHttpError(404, 'User not found'));
+            }
+
+            this.logger.info('Self user fetched', {
+                id: user.user.id,
+            });
+
+            res.json({
+                id: user.user.id,
+                firstName: user.user.firstName,
+                lastName: user.user.lastName,
+                email: user.user.email,
+                role: user.user.role,
+                tenant: user.tenant,
+            });
+        } catch (err) {
+            next(err);
+            return;
+        }
     }
 
     async refresh(req: AuthRequest, res: Response, next: NextFunction) {
@@ -199,12 +226,9 @@ export class AuthController {
             const user = await this.userRepo.findById(Number(req.auth.sub));
 
             if (!user) {
-                const error = createHttpError(
-                    400,
-                    'User with the token not found.',
+                return next(
+                    createHttpError(400, 'User with the token not found.'),
                 );
-                next(error);
-                return;
             }
 
             const newRefreshToken =
@@ -235,7 +259,9 @@ export class AuthController {
                 maxAge: 1000 * 60 * 60 * 24 * 365, // 1y
                 httpOnly: true,
             });
-            this.logger.info('User has been logged in', { id: user.id });
+
+            this.logger.info('Token has been refreshed', { id: user.id });
+
             return res.status(200).json({ id: user.id });
         } catch (err) {
             next(err);

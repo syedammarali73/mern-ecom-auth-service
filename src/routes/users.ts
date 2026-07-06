@@ -14,6 +14,7 @@ import { PasswordService } from '../services/PasswordService.js';
 import listUsersValidator from '../validators/users/list-users-validator.js';
 import logger from '../config/logger.js';
 import updateValidator from '../validators/users/update-validator.js';
+import registerValidator from '../validators/users/register-validator.js';
 
 const router = express.Router();
 
@@ -26,6 +27,7 @@ router.post(
     '/',
     authenticate,
     canAccess([Roles.ADMIN]),
+    registerValidator,
     (req: Request, res: Response, next: NextFunction) =>
         userController.create(req, res, next),
 );

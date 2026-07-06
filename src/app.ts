@@ -1,10 +1,5 @@
-import express, {
-    type NextFunction,
-    type Request,
-    type Response,
-} from 'express';
-import type { HttpError } from 'http-errors';
-import logger from './config/logger.js';
+import express, { type Request, type Response } from 'express';
+
 import authRouter from './routes/auth.js';
 import tenantRouter from './routes/tenant.js';
 import userRouter from './routes/users.js';
@@ -12,6 +7,7 @@ import cookieParser from 'cookie-parser';
 import path from 'node:path';
 import cors from 'cors';
 import { Config } from './config/index.js';
+import { globalErrorHandler } from './middlewares/globalErrorHandler.js';
 
 const app = express();
 
@@ -37,21 +33,6 @@ app.use('/auth', authRouter);
 app.use('/tenants', tenantRouter);
 app.use('/users', userRouter);
 
-// Global Error Handler
-app.use((err: HttpError, req: Request, res: Response, next: NextFunction) => {
-    logger.error(err.message);
-    const statusCode = err.statusCode || err.status || 500;
-
-    res.status(statusCode).json({
-        errors: [
-            {
-                type: err.name,
-                msg: err.message,
-                path: '',
-                location: '',
-            },
-        ],
-    });
-});
+app.use(globalErrorHandler);
 
 export default app;

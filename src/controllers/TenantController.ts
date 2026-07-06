@@ -13,7 +13,7 @@ export class TenantController {
     async create(req: CreateTenantRequest, res: Response, next: NextFunction) {
         const result = validationResult(req);
         if (!result.isEmpty()) {
-            return res.status(400).json({ errors: result.array() });
+            return next(createHttpError(400, result.array()));
         }
         const { name, address } = req.body;
         this.logger.debug('Request for creating a tenant', req.body);
@@ -37,9 +37,14 @@ export class TenantController {
     async list(req: Request, res: Response, next: NextFunction) {
         const validatedQuery = matchedData(req, { onlyValidData: true });
         try {
+            this.logger.debug('Request for fetching tenants', validatedQuery);
+
             const tenants = await this.tenantService.list(
                 validatedQuery as QueryParams,
             );
+
+            this.logger.info('All tenants have been fetched.');
+
             return res.json({
                 currentPage: validatedQuery.currentPage as number,
                 perPage: validatedQuery.perPage as number,
@@ -54,14 +59,19 @@ export class TenantController {
 
     async getById(req: Request, res: Response, next: NextFunction) {
         try {
+            this.logger.debug('Request for fetching a tenant', {
+                id: req.params.id,
+            });
+
             const tenant = await this.tenantService.findById(
                 Number(req.params.id),
             );
 
             if (!tenant) {
-                const error = createHttpError(404, 'Failed to create tenant');
-                throw error;
+                throw createHttpError(404, 'Tenant not found');
             }
+
+            this.logger.info('Tenant has been fetched', { id: tenant.id });
 
             return res.status(200).json({ id: tenant?.id });
         } catch (err) {
@@ -72,6 +82,11 @@ export class TenantController {
 
     async update(req: Request, res: Response, next: NextFunction) {
         try {
+            this.logger.debug('Request for updating a tenant', {
+                id: req.params.id,
+                body: req.body,
+            });
+
             if (Object.keys(req.body).length === 0) {
                 throw createHttpError(
                     400,
@@ -87,6 +102,10 @@ export class TenantController {
                 throw createHttpError(404, 'Tenant not found');
             }
 
+            this.logger.info('Tenant has been updated', {
+                id: updatedTenant.id,
+            });
+
             res.json(updatedTenant);
         } catch (err) {
             next(err);
@@ -96,6 +115,10 @@ export class TenantController {
 
     async delete(req: Request, res: Response, next: NextFunction) {
         try {
+            this.logger.debug('Request for deleting a tenant', {
+                id: req.params.id,
+            });
+
             const deletedTenant = await this.tenantService.delete(
                 Number(req.params.id),
             );
@@ -104,7 +127,11 @@ export class TenantController {
                 throw createHttpError(404, 'Tenant not found');
             }
 
-            res.status(204).json({});
+            this.logger.info('Tenant has been deleted', {
+                id: deletedTenant.id,
+            });
+
+            return res.status(204).json({});
         } catch (err) {
             next(err);
             return;
