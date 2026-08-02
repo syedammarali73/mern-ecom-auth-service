@@ -43,6 +43,7 @@ export class AuthController {
         const payload: JwtPayload = {
             sub: String(user.id),
             role: user.role,
+            tenant: user.tenant ? user.tenant : '',
         };
 
         const accessToken = this.tokenService.generateAccessToken(payload);
