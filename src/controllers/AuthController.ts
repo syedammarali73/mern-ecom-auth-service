@@ -9,6 +9,7 @@ import type { UserRepository } from '../repositories/UserRepository.js';
 import type { PasswordService } from '../services/PasswordService.js';
 import createHttpError from 'http-errors';
 import { Roles } from '../constants/index.js';
+import { Config } from '../config/index.js';
 
 export class AuthController {
     constructor(
@@ -25,14 +26,14 @@ export class AuthController {
         refreshToken: string,
     ) {
         res.cookie('accessToken', accessToken, {
-            domain: 'localhost',
+            domain: Config.MAIN_DOMAIN,
             sameSite: 'strict',
             maxAge: 1000 * 60 * 60,
             httpOnly: true,
         });
 
         res.cookie('refreshToken', refreshToken, {
-            domain: 'localhost',
+            domain: Config.MAIN_DOMAIN,
             sameSite: 'strict',
             maxAge: 1000 * 60 * 60 * 24 * 365,
             httpOnly: true,
@@ -229,14 +230,14 @@ export class AuthController {
             });
 
             res.cookie('accessToken', accessToken, {
-                domain: 'localhost',
+                domain: Config.MAIN_DOMAIN,
                 sameSite: 'strict',
                 maxAge: 1000 * 60 * 60, // 1hr
                 httpOnly: true,
             });
 
             res.cookie('refreshToken', refreshToken, {
-                domain: 'localhost',
+                domain: Config.MAIN_DOMAIN,
                 sameSite: 'strict',
                 maxAge: 1000 * 60 * 60 * 24 * 365, // 1y
                 httpOnly: true,
