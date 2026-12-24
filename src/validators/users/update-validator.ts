@@ -34,7 +34,7 @@ export default checkSchema({
         optional: true,
         trim: true,
         custom: {
-            options: async (value: string, { req }) => {
+            options: (value: string, { req }) => {
                 const role = (req as UpdateUserRequest).body.role;
 
                 if (role === 'admin') {

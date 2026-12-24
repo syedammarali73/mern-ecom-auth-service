@@ -6,8 +6,8 @@ import { initDB } from './db/index.js';
 const startServer = () => {
     const PORT = Config.PORT;
     try {
-        app.listen(PORT, () => {
-            initDB();
+        app.listen(PORT, async () => {
+            await initDB();
             logger.info('Server listening on port', { port: PORT });
         });
     } catch (err) {
