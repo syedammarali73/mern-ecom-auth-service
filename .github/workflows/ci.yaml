@@ -43,6 +43,7 @@ jobs:
           PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
           URL_ORIGIN: ${{ secrets.URL_ORIGIN }}
           IS_TEST_DB: ${{ secrets.IS_TEST_DB }}
+          MAIN_DOMAIN: ${{ secrets.MAIN_DOMAIN }}
 
       - name: Build-ts
         run: npm run build

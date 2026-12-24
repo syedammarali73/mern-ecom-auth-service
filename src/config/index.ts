@@ -34,4 +34,5 @@ export const Config = {
     JWKS_URI: getEnv('JWKS_URI'),
     PRIVATE_KEY: getEnv('PRIVATE_KEY'),
     URL_ORIGIN: getEnv('URL_ORIGIN'),
+    MAIN_DOMAIN: process.env.MAIN_DOMAIN || undefined,
 };
