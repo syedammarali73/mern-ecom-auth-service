@@ -28,10 +28,6 @@ export interface AuthRequest extends Request {
         sub: string;
         role: string;
         id?: string;
-        tenantId: string;
-        firstName: string;
-        lastName: string;
-        email: string;
     };
 }
 
