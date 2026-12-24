@@ -45,6 +45,9 @@ export class AuthController {
             sub: String(user.id),
             role: user.role,
             tenant: user.tenant ? user.tenant : '',
+            firstName: user.firstName,
+            lastName: user.lastName,
+            email: user.email,
         };
 
         const accessToken = this.tokenService.generateAccessToken(payload);
@@ -202,6 +205,9 @@ export class AuthController {
             const payload: JwtPayload = {
                 sub: req.auth.sub,
                 role: req.auth.role,
+                firstName: req.auth.firstName,
+                lastName: req.auth.lastName,
+                email: req.auth.email,
             };
 
             const accessToken = this.tokenService.generateAccessToken(payload);
